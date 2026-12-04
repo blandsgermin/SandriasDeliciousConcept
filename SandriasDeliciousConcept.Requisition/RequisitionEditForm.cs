@@ -23,6 +23,7 @@ public partial class RequisitionEditForm : Form
         CurrentUser user, RequisitionDto? existing = null)
     {
         InitializeComponent();
+        MakeScrollable();
         _svc = svc; _itemCatalog = itemCatalog; _user = user; _existing = existing;
         _dishes = dishCatalog.GetAll().ToList();
         _items = new BindingList<ItemDto>(itemCatalog.GetAll().ToList());
@@ -42,6 +43,27 @@ public partial class RequisitionEditForm : Form
 
         if (existing is not null) LoadExisting(existing);
         ApplyOrderType();
+    }
+
+    private void MakeScrollable()
+    {
+        dgvItems.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+        btnSave.Anchor = btnCancel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+
+        var content = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
+        var buttons = new Panel { Dock = DockStyle.Bottom, Height = 52 };
+
+        foreach (var c in Controls.Cast<Control>().Where(c => c != btnSave && c != btnCancel).ToList())
+            content.Controls.Add(c);
+        buttons.Controls.Add(btnSave);
+        buttons.Controls.Add(btnCancel);
+
+        Controls.Add(content);
+        Controls.Add(buttons);
+
+        ClientSize = new Size(720, Math.Min(815, (Screen.PrimaryScreen?.WorkingArea.Height ?? 768) - 120));
+        btnSave.Location = new Point(ClientSize.Width - 195, 11);
+        btnCancel.Location = new Point(ClientSize.Width - 100, 11);
     }
 
     private bool IsPacked => cboOrderType.SelectedIndex == 0;
@@ -209,4 +231,10 @@ public partial class RequisitionEditForm : Form
 
     private static void Warn(string message) =>
         MessageBox.Show(message, "Requisition", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+    private void btnRemoveItem_Click(object sender, EventArgs e)
+    {
+        if (dgvItems.CurrentRow is null || dgvItems.CurrentRow.IsNewRow) return;
+        dgvItems.Rows.Remove(dgvItems.CurrentRow);
+    }
 }

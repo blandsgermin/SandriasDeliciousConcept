@@ -170,13 +170,14 @@ public class RequisitionService : IRequisitionService
         return list;
     }
 
-    public void Approve(int rfId, string approvedBy)
+    public void Approve(int rfId, string approvedBy, decimal? budget = null)
     {
         using (var conn = Open())
         using (var cmd = Proc(conn, "dbo.usp_RF_Approve"))
         {
             cmd.Parameters.AddWithValue("@RfId", rfId);
             cmd.Parameters.AddWithValue("@ApprovedBy", approvedBy);
+            cmd.Parameters.AddWithValue("@ApprovedBudget", Db(budget));
             cmd.ExecuteNonQuery();
         }
         _bus.Publish(new RequisitionApproved(rfId));
@@ -200,6 +201,7 @@ public class RequisitionService : IRequisitionService
         static string? Str(SqlDataReader r, string c) { int i = r.GetOrdinal(c); return r.IsDBNull(i) ? null : r.GetString(i); }
         static DateTime? Dt(SqlDataReader r, string c) { int i = r.GetOrdinal(c); return r.IsDBNull(i) ? null : r.GetDateTime(i); }
         static int? Num(SqlDataReader r, string c) { int i = r.GetOrdinal(c); return r.IsDBNull(i) ? null : r.GetInt32(i); }
+        static decimal? Dec(SqlDataReader r, string c) { int i = r.GetOrdinal(c); return r.IsDBNull(i) ? null : r.GetDecimal(i); }
 
         return new RequisitionDto(
             r.GetInt32(r.GetOrdinal("RfId")),
@@ -215,6 +217,8 @@ public class RequisitionService : IRequisitionService
             Dt(r, "RequiredDate"),
             Enum.Parse<RequisitionStatus>(r.GetString(r.GetOrdinal("Status"))),
             Array.Empty<RequisitionDishDto>(),
-            Array.Empty<RequisitionItemDto>());
+            Array.Empty<RequisitionItemDto>(),
+            Dec(r, "ApprovedBudget"),
+            Str(r, "Remarks"));
     }
 }

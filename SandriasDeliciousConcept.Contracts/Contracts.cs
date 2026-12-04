@@ -17,7 +17,8 @@ public record RequisitionDto(
     int RfId, string RfNumber, DateTime RequestDate, string Requester, OrderType OrderType,
     string? CustomerName, DateTime? EventDate, string? Venue, int? Pax,
     string Purpose, DateTime? RequiredDate, RequisitionStatus Status,
-    IReadOnlyList<RequisitionDishDto> Dishes, IReadOnlyList<RequisitionItemDto> Items);
+    IReadOnlyList<RequisitionDishDto> Dishes, IReadOnlyList<RequisitionItemDto> Items,
+    decimal? ApprovedBudget = null, string? Remarks = null);
 
 public record StockCheckResult(int ItemId, decimal Requested, decimal AvailableUnreserved)
 {
@@ -29,7 +30,7 @@ public interface IRequisitionService
     int Create(RequisitionDto rf);
     RequisitionDto? GetById(int rfId);
     IReadOnlyList<RequisitionDto> GetAll(RequisitionStatus? status = null);
-    void Approve(int rfId, string approvedBy);
+    void Approve(int rfId, string approvedBy, decimal? budget = null);
     void Return(int rfId, string reason);
     void Cancel(int rfId, string reason);
     void SetStatus(int rfId, RequisitionStatus status);

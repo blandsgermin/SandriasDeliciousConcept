@@ -34,6 +34,11 @@ public partial class RequisitionListForm : Form
         btnNew.Enabled = btnEdit.Enabled = chef;
         btnApprove.Enabled = btnReturn.Enabled = owner;
         btnCancel.Enabled = chef || owner;
+        btnApprove.Text = "View / Review";
+        btnApprove.AutoSize = true;
+        btnApprove.Enabled = true;
+        btnReturn.Visible = false;
+        dgvRequisitions.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) btnApprove_Click(s, e); };
 
         LoadData();
     }
@@ -92,8 +97,10 @@ public partial class RequisitionListForm : Form
     private void btnApprove_Click(object? sender, EventArgs e)
     {
         if (SelectedId() is not int id) return;
-        if (MessageBox.Show("Approve this requisition?", "Approve", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
-        Try(() => _svc.Approve(id, _user.FullName));
+        var rf = _svc.GetById(id);
+        if (rf is null) return;
+        using var form = new RequisitionDetailsForm(_svc, rf, _user);
+        if (form.ShowDialog(this) == DialogResult.OK) LoadData();
     }
 
     private void btnReturn_Click(object? sender, EventArgs e)

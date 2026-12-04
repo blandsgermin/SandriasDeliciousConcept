@@ -7,6 +7,14 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <None Remove="Scripts\013_Requisition_Budget.sql" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <EmbeddedResource Include="Scripts\013_Requisition_Budget.sql" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\SandriasDeliciousConcept.Contracts\SandriasDeliciousConcept.Contracts.csproj" />
 	</ItemGroup>
 
