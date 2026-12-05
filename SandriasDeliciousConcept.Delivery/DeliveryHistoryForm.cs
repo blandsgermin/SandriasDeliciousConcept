@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Data;
-using System.Drawing;
 using System.Windows.Forms;
 
 namespace SandriasDeliciousConcept.Delivery
@@ -16,7 +15,6 @@ namespace SandriasDeliciousConcept.Delivery
 
             _deliveryService = new DeliveryService();
 
-            ConfigureGrid();
             LoadDeliveries();
 
             cmbDelivery.SelectedIndexChanged += cmbDelivery_SelectedIndexChanged;
@@ -54,38 +52,6 @@ namespace SandriasDeliciousConcept.Delivery
                 lblHistoryCount.Text = "0 history records";
                 lblHistoryInfo.Text = "Unable to load delivery records.";
             }
-        }
-
-        private void ConfigureGrid()
-        {
-            dgvHistory.AutoGenerateColumns = true;
-            dgvHistory.ReadOnly = true;
-            dgvHistory.AllowUserToAddRows = false;
-            dgvHistory.AllowUserToDeleteRows = false;
-            dgvHistory.AllowUserToResizeRows = false;
-            dgvHistory.MultiSelect = false;
-            dgvHistory.RowHeadersVisible = false;
-            dgvHistory.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvHistory.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvHistory.BackgroundColor = Color.White;
-            dgvHistory.BorderStyle = BorderStyle.FixedSingle;
-            dgvHistory.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            dgvHistory.EnableHeadersVisualStyles = false;
-            dgvHistory.ColumnHeadersHeight = 42;
-            dgvHistory.RowTemplate.Height = 38;
-
-            dgvHistory.ColumnHeadersDefaultCellStyle.BackColor = Color.DarkSlateGray;
-            dgvHistory.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
-            dgvHistory.ColumnHeadersDefaultCellStyle.Font =
-                new Font("Segoe UI", 9F, FontStyle.Bold);
-
-            dgvHistory.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
-            dgvHistory.DefaultCellStyle.SelectionBackColor =
-                Color.FromArgb(215, 235, 235);
-            dgvHistory.DefaultCellStyle.SelectionForeColor =
-                Color.FromArgb(30, 60, 60);
-            dgvHistory.AlternatingRowsDefaultCellStyle.BackColor =
-                Color.FromArgb(247, 250, 250);
         }
 
         private void cmbDelivery_SelectedIndexChanged(

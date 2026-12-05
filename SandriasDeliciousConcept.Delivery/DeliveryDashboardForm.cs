@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Data;
-using System.Drawing;
 using System.Windows.Forms;
 using Microsoft.VisualBasic;
 
@@ -9,138 +8,123 @@ namespace SandriasDeliciousConcept.Delivery
     public partial class DeliveryDashboardForm : Form
     {
         private readonly DeliveryService _deliveryService;
-        private Form? _activeChildForm;
-        private bool _isClearingSearch;
-
-        private readonly Color NormalNavigationColor = Color.DarkSlateGray;
-        private readonly Color SelectedNavigationColor = Color.Teal;
+        private bool _isLoading;
 
         public DeliveryDashboardForm()
         {
             InitializeComponent();
-
             _deliveryService = new DeliveryService();
 
             Load += DeliveryDashboardForm_Load;
-            FormClosed += DeliveryDashboardForm_FormClosed;
             dgvDeliveries.SelectionChanged += DgvDeliveries_SelectionChanged;
         }
 
         private void DeliveryDashboardForm_Load(object? sender, EventArgs e)
         {
-            ConfigureGrid();
-            ShowDashboard();
-        }
+            _isLoading = true;
+            cboView.Items.AddRange(new object[]
+            {
+                "All Deliveries",
+                "Approved Requests",
+                "Delivery Personnel",
+                "Delivery History"
+            });
+            cboView.SelectedIndex = 0;
+            _isLoading = false;
 
-        private void DeliveryDashboardForm_FormClosed(
-            object? sender,
-            FormClosedEventArgs e)
-        {
-            CloseActiveChildForm();
+            LoadCurrentView();
         }
 
         private void DgvDeliveries_SelectionChanged(object? sender, EventArgs e)
         {
-            UpdateRowActionButtons();
+            bool isDeliveriesView = cboView.SelectedIndex == 0;
+            bool hasSelection = dgvDeliveries.CurrentRow != null && dgvDeliveries.SelectedRows.Count > 0;
+            btnUpdateStatus.Enabled = isDeliveriesView && hasSelection;
         }
 
-        private void UpdateRowActionButtons()
+        private void cboView_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            bool hasSelection =
-                dgvDeliveries.CurrentRow != null &&
-                dgvDeliveries.SelectedRows.Count > 0;
-
-            btnUpdateStatus.Enabled = hasSelection;
-        }
-
-        private void ConfigureGrid()
-        {
-            dgvDeliveries.ReadOnly = true;
-            dgvDeliveries.AllowUserToAddRows = false;
-            dgvDeliveries.AllowUserToDeleteRows = false;
-            dgvDeliveries.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvDeliveries.MultiSelect = false;
-
-            // Use AllCells + Both scrollbars so wide 15-column tables never truncate headers
-            dgvDeliveries.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
-            dgvDeliveries.ScrollBars = ScrollBars.Both;
-        }
-
-        private void SetActiveNavigationButton(Button selectedButton)
-        {
-            Button[] navigationButtons =
-            {
-                btnDashboard,
-                btnPersonnel,
-                btnApprovedRequests,
-                btnDeliverySchedule,
-                btnDeliveryRecords,
-                btnDeliveryHistory
-            };
-
-            foreach (Button button in navigationButtons)
-            {
-                button.BackColor = NormalNavigationColor;
-                button.ForeColor = Color.White;
-            }
-
-            selectedButton.BackColor = SelectedNavigationColor;
-            selectedButton.ForeColor = Color.White;
-        }
-
-        // =========================================================
-        // DASHBOARD
-        // =========================================================
-
-        private void ShowDashboard()
-        {
-            CloseActiveChildForm();
-
-            navigationHost.Visible = false;
-
-            headerPanel.Visible = true;
-            summaryPanel.Visible = true;
-            toolbarPanel.Visible = true;
-            contentPanel.Visible = true;
-
-            SetActiveNavigationButton(btnDashboard);
-
-            _isClearingSearch = true;
+            if (_isLoading) return;
             txtSearch.Clear();
-            _isClearingSearch = false;
-
-            LoadDeliveries();
+            LoadCurrentView();
         }
 
-        private void LoadDeliveries()
+        private void LoadCurrentView()
         {
             try
             {
-                DataTable deliveries = _deliveryService.GetAllDeliveries();
+                string view = cboView.SelectedItem?.ToString() ?? "All Deliveries";
+                string keyword = txtSearch.Text.Trim();
 
-                DisplayDeliveries(deliveries);
+                if (view == "Approved Requests")
+                {
+                    DataTable dt = _deliveryService.GetApprovedRequests();
+                    dgvDeliveries.DataSource = FilterTable(dt, keyword);
+                    dgvDeliveries.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                }
+                else if (view == "Delivery Personnel")
+                {
+                    DataTable dt = _deliveryService.GetDeliveryPersonnel();
+                    dgvDeliveries.DataSource = FilterTable(dt, keyword);
+                    dgvDeliveries.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                }
+                else if (view == "Delivery History")
+                {
+                    using var historyForm = new DeliveryHistoryForm();
+                    historyForm.ShowDialog(this);
+                    _isLoading = true;
+                    cboView.SelectedIndex = 0;
+                    _isLoading = false;
+                    LoadCurrentView();
+                    return;
+                }
+                else
+                {
+                    DataTable dt = string.IsNullOrWhiteSpace(keyword)
+                        ? _deliveryService.GetAllDeliveries()
+                        : _deliveryService.SearchDeliveries(keyword);
+
+                    dgvDeliveries.DataSource = dt;
+                    FormatDeliveryColumns();
+                }
+
+                DgvDeliveries_SelectionChanged(null, EventArgs.Empty);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Unable to load delivery records.\n\n" + ex.Message,
-                    "Delivery Dashboard",
+                    "Unable to load data.\n\n" + ex.Message,
+                    "Delivery",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
         }
 
-        private void DisplayDeliveries(DataTable deliveries)
+        private static DataTable FilterTable(DataTable source, string keyword)
         {
-            dgvDeliveries.DataSource = deliveries;
+            if (string.IsNullOrWhiteSpace(keyword))
+                return source;
 
-            FormatGridColumns();
-            UpdateSummary(deliveries);
-            UpdateRowActionButtons();
+            DataTable filtered = source.Clone();
+            foreach (DataRow row in source.Rows)
+            {
+                foreach (DataColumn col in source.Columns)
+                {
+                    string val = Convert.ToString(row[col]) ?? string.Empty;
+                    if (val.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+                    {
+                        filtered.ImportRow(row);
+                        break;
+                    }
+                }
+            }
+            return filtered;
         }
 
-        private void FormatGridColumns()
+        private void FormatDeliveryColumns()
         {
+            dgvDeliveries.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
+
             SetColumnVisibility("DeliveryId", false);
             SetColumnVisibility("AssignedUserId", false);
 
@@ -163,329 +147,79 @@ namespace SandriasDeliciousConcept.Delivery
         private void SetColumnVisibility(string columnName, bool visible)
         {
             if (dgvDeliveries.Columns.Contains(columnName))
-            {
                 dgvDeliveries.Columns[columnName].Visible = visible;
-            }
         }
 
         private void SetColumnHeader(string columnName, string header)
         {
             if (dgvDeliveries.Columns.Contains(columnName))
-            {
                 dgvDeliveries.Columns[columnName].HeaderText = header;
-            }
         }
 
         private void SetColumnFormat(string columnName, string format)
         {
             if (dgvDeliveries.Columns.Contains(columnName))
-            {
-                dgvDeliveries.Columns[columnName]
-                    .DefaultCellStyle.Format = format;
-            }
+                dgvDeliveries.Columns[columnName].DefaultCellStyle.Format = format;
         }
 
-        private void UpdateSummary(DataTable deliveries)
-        {
-            int scheduledCount = 0;
-            int preparingCount = 0;
-            int outForDeliveryCount = 0;
-            int deliveredCount = 0;
-
-            foreach (DataRow row in deliveries.Rows)
-            {
-                if (!deliveries.Columns.Contains("Status"))
-                    continue;
-
-                string status = Convert.ToString(row["Status"]) ?? "";
-
-                switch (status.Trim())
-                {
-                    case "Scheduled":
-                        scheduledCount++;
-                        break;
-
-                    case "Preparing":
-                        preparingCount++;
-                        break;
-
-                    case "Out for Delivery":
-                        outForDeliveryCount++;
-                        break;
-
-                    case "Delivered":
-                        deliveredCount++;
-                        break;
-                }
-            }
-
-            lblScheduled.Text = scheduledCount.ToString("00");
-            lblPreparing.Text = preparingCount.ToString("00");
-            lblOutForDelivery.Text = outForDeliveryCount.ToString("00");
-            lblDelivered.Text = deliveredCount.ToString("00");
-        }
-
-        // =========================================================
-        // SEARCH AND REFRESH
-        // =========================================================
-
-        private void PerformSearch()
-        {
-            string searchText = txtSearch.Text.Trim();
-
-            if (string.IsNullOrWhiteSpace(searchText))
-            {
-                LoadDeliveries();
-                return;
-            }
-
-            try
-            {
-                DataTable results =
-                    _deliveryService.SearchDeliveries(searchText);
-
-                DisplayDeliveries(results);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "Unable to search delivery records.\n\n" + ex.Message,
-                    "Search Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-            }
-        }
-
-        private void txtSearch_TextChanged(object? sender, EventArgs e)
-        {
-            if (_isClearingSearch)
-                return;
-
-            PerformSearch();
-        }
-
-        private void btnSearch_Click(object? sender, EventArgs e)
-        {
-            PerformSearch();
-        }
+        private void txtSearch_TextChanged(object? sender, EventArgs e) => LoadCurrentView();
+        private void btnSearch_Click(object? sender, EventArgs e) => LoadCurrentView();
 
         private void btnRefresh_Click(object? sender, EventArgs e)
         {
-            _isClearingSearch = true;
             txtSearch.Clear();
-            _isClearingSearch = false;
-
-            LoadDeliveries();
+            LoadCurrentView();
         }
-
-        // =========================================================
-        // NAVIGATION
-        // =========================================================
-
-        private void OpenChildForm(Form childForm, Button navButton)
-        {
-            CloseActiveChildForm();
-
-            headerPanel.Visible = false;
-            summaryPanel.Visible = false;
-            toolbarPanel.Visible = false;
-            contentPanel.Visible = false;
-
-            navigationHost.Controls.Clear();
-            navigationHost.Visible = true;
-
-            childForm.TopLevel = false;
-            childForm.FormBorderStyle = FormBorderStyle.None;
-            childForm.Dock = DockStyle.Fill;
-
-            navigationHost.Controls.Add(childForm);
-
-            _activeChildForm = childForm;
-
-            childForm.Show();
-
-            navigationHost.BringToFront();
-
-            SetActiveNavigationButton(navButton);
-        }
-
-        private void CloseActiveChildForm()
-        {
-            if (_activeChildForm == null)
-                return;
-
-            Form childForm = _activeChildForm;
-            _activeChildForm = null;
-
-            navigationHost.Controls.Remove(childForm);
-
-            childForm.Close();
-            childForm.Dispose();
-
-            navigationHost.Controls.Clear();
-        }
-
-        private void btnDashboard_Click(object? sender, EventArgs e)
-        {
-            ShowDashboard();
-        }
-
-        private void btnPersonnel_Click(object? sender, EventArgs e)
-        {
-            OpenChildForm(new DeliveryPersonnelForm(), btnPersonnel);
-        }
-
-        private void btnApprovedRequests_Click(object? sender, EventArgs e)
-        {
-            OpenChildForm(new ApprovedRequestsForm(), btnApprovedRequests);
-        }
-
-        private void btnDeliverySchedule_Click(object? sender, EventArgs e)
-        {
-            OpenChildForm(new DeliveryScheduleForm(), btnDeliverySchedule);
-        }
-
-        private void btnDeliveryRecords_Click(object? sender, EventArgs e)
-        {
-            OpenChildForm(new DeliveryRecordsForm(), btnDeliveryRecords);
-        }
-
-        private void btnDeliveryHistory_Click(object? sender, EventArgs e)
-        {
-            OpenChildForm(new DeliveryHistoryForm(), btnDeliveryHistory);
-        }
-
-        // =========================================================
-        // DELIVERY ACTIONS
-        // =========================================================
 
         private void btnSchedule_Click(object? sender, EventArgs e)
         {
-            OpenChildForm(new DeliveryScheduleForm(), btnDeliverySchedule);
+            using var form = new DeliveryScheduleForm();
+            if (form.ShowDialog(this) == DialogResult.OK)
+            {
+                _isLoading = true;
+                cboView.SelectedIndex = 0;
+                _isLoading = false;
+                LoadCurrentView();
+            }
         }
 
         private void btnUpdateStatus_Click(object? sender, EventArgs e)
         {
-            if (dgvDeliveries.CurrentRow == null)
-            {
-                MessageBox.Show(
-                    "Please select a delivery record first.",
-                    "Update Delivery Status",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
-
+            if (dgvDeliveries.CurrentRow == null || !dgvDeliveries.Columns.Contains("DeliveryId"))
                 return;
-            }
 
-            if (!dgvDeliveries.Columns.Contains("DeliveryId"))
-            {
-                MessageBox.Show(
-                    "The selected delivery record does not contain a Delivery ID.",
-                    "Update Delivery Status",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-
+            object? idValue = dgvDeliveries.CurrentRow.Cells["DeliveryId"].Value;
+            if (idValue == null || idValue == DBNull.Value || !int.TryParse(idValue.ToString(), out int deliveryId))
                 return;
-            }
-
-            object? idValue =
-                dgvDeliveries.CurrentRow.Cells["DeliveryId"].Value;
-
-            if (idValue == null ||
-                idValue == DBNull.Value ||
-                !int.TryParse(idValue.ToString(), out int deliveryId))
-            {
-                MessageBox.Show(
-                    "Unable to identify the selected delivery.",
-                    "Update Delivery Status",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-
-                return;
-            }
 
             string newStatus = Interaction.InputBox(
-                "Enter the new delivery status:\n\n" +
-                "Scheduled\n" +
-                "Preparing\n" +
-                "Out for Delivery\n" +
-                "Delivered\n" +
-                "Cancelled",
+                "Enter the new delivery status:\n\nScheduled\nPreparing\nOut for Delivery\nDelivered\nCancelled",
                 "Update Delivery Status",
-                "");
-
-            newStatus = newStatus.Trim();
+                "").Trim();
 
             if (string.IsNullOrWhiteSpace(newStatus))
                 return;
 
-            string[] validStatuses =
+            string[] validStatuses = { "Scheduled", "Preparing", "Out for Delivery", "Delivered", "Cancelled" };
+            string? matchedStatus = Array.Find(validStatuses, s => s.Equals(newStatus, StringComparison.OrdinalIgnoreCase));
+
+            if (matchedStatus == null)
             {
-                "Scheduled",
-                "Preparing",
-                "Out for Delivery",
-                "Delivered",
-                "Cancelled"
-            };
-
-            bool validStatus = false;
-
-            foreach (string status in validStatuses)
-            {
-                if (string.Equals(
-                    status,
-                    newStatus,
-                    StringComparison.OrdinalIgnoreCase))
-                {
-                    newStatus = status;
-                    validStatus = true;
-                    break;
-                }
-            }
-
-            if (!validStatus)
-            {
-                MessageBox.Show(
-                    "Invalid status. Please enter one of the listed statuses.",
-                    "Invalid Status",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-
+                MessageBox.Show("Invalid status. Please enter one of the listed statuses.", "Invalid Status", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            DialogResult confirmation = MessageBox.Show(
-                "Update the selected delivery to '" + newStatus + "'?",
-                "Confirm Status Update",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
-
-            if (confirmation != DialogResult.Yes)
+            if (MessageBox.Show($"Update the selected delivery to '{matchedStatus}'?", "Confirm Status Update", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
 
             try
             {
-                _deliveryService.UpdateDeliveryStatus(
-                    deliveryId,
-                    newStatus,
-                    null,
-                    "Status updated from Delivery Dashboard.");
-
-                MessageBox.Show(
-                    "Delivery status updated successfully.",
-                    "Delivery Dashboard",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
-
-                LoadDeliveries();
+                _deliveryService.UpdateDeliveryStatus(deliveryId, matchedStatus, null, "Status updated from Delivery.");
+                LoadCurrentView();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Unable to update delivery status.\n\n" + ex.Message,
-                    "Update Status Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                MessageBox.Show("Unable to update delivery status.\n\n" + ex.Message, "Update Status Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

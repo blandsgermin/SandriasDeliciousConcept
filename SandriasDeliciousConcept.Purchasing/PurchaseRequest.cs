@@ -5,53 +5,43 @@ using System.Drawing.Printing;
 using System.Globalization;
 using System.Windows.Forms;
 using Microsoft.VisualBasic;
-using SandriasDeliciousConcept.Data;
 
 namespace SandriasDeliciousConcept.Purchasing
 {
     public partial class PurchaseRequest : Form
     {
-        private readonly PurchaseRequestRepository _repository =
-            new PurchaseRequestRepository();
+        private readonly PurchaseRequestService _service =
+            new PurchaseRequestService();
 
-        private readonly PrintDocument _printDocument =
-            new PrintDocument();
+        private readonly PrintDocument _printDocument = new PrintDocument();
 
         private string _printContent = string.Empty;
-        private bool _isDashboardMode;
 
         public PurchaseRequest()
         {
             InitializeComponent();
 
             Load += PurchaseRequest_Load;
-            dgvPurchaseRequests.SelectionChanged += DgvPurchaseRequests_SelectionChanged;
+            dgvPurchaseRequests.SelectionChanged +=
+                DgvPurchaseRequests_SelectionChanged;
+
             _printDocument.PrintPage += PrintDocument_PrintPage;
         }
 
         public void PrepareForDashboard()
         {
-            _isDashboardMode = true;
-
-            panel1.Visible = false;
-
-            panel3.Visible = true;
-            panel3.Dock = DockStyle.Top;
-            panel3.Height = 65;
-
-            panel4.Dock = DockStyle.Fill;
-
-            PerformLayout();
+            // Kept for backward compatibility.
         }
 
         private void PurchaseRequest_Load(object? sender, EventArgs e)
         {
-            ConfigureGrid();
             LoadPurchaseRequests();
             UpdateRowActionButtons();
         }
 
-        private void DgvPurchaseRequests_SelectionChanged(object? sender, EventArgs e)
+        private void DgvPurchaseRequests_SelectionChanged(
+            object? sender,
+            EventArgs e)
         {
             UpdateRowActionButtons();
         }
@@ -67,33 +57,15 @@ namespace SandriasDeliciousConcept.Purchasing
             btnPrintRequest.Enabled = hasSelection;
         }
 
-        private void ConfigureGrid()
-        {
-            dgvPurchaseRequests.ReadOnly = true;
-            dgvPurchaseRequests.AllowUserToAddRows = false;
-            dgvPurchaseRequests.AllowUserToDeleteRows = false;
-            dgvPurchaseRequests.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvPurchaseRequests.MultiSelect = false;
-            dgvPurchaseRequests.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-
-            dgvPurchaseRequests.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(245, 248, 248);
-            dgvPurchaseRequests.ColumnHeadersDefaultCellStyle.ForeColor = Color.DarkSlateGray;
-            dgvPurchaseRequests.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            dgvPurchaseRequests.DefaultCellStyle.SelectionBackColor = Color.FromArgb(220, 242, 242);
-            dgvPurchaseRequests.DefaultCellStyle.SelectionForeColor = Color.Black;
-            dgvPurchaseRequests.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(250, 252, 252);
-        }
-
         private void LoadPurchaseRequests()
         {
             try
             {
-                DataTable dt = _repository.GetAll();
+                DataTable dt = _service.GetAllPurchaseRequests();
 
                 dgvPurchaseRequests.DataSource = dt;
 
                 FormatGrid();
-                UpdateSummary(dt);
                 UpdateRowActionButtons();
             }
             catch (Exception ex)
@@ -120,13 +92,15 @@ namespace SandriasDeliciousConcept.Purchasing
             if (dgvPurchaseRequests.Columns.Contains("RequestDate"))
             {
                 dgvPurchaseRequests.Columns["RequestDate"]!.HeaderText = "Request Date";
-                dgvPurchaseRequests.Columns["RequestDate"]!.DefaultCellStyle.Format = "MMM dd, yyyy";
+                dgvPurchaseRequests.Columns["RequestDate"]!.DefaultCellStyle.Format =
+                    "MMM dd, yyyy";
             }
 
             if (dgvPurchaseRequests.Columns.Contains("RequiredDate"))
             {
                 dgvPurchaseRequests.Columns["RequiredDate"]!.HeaderText = "Required Date";
-                dgvPurchaseRequests.Columns["RequiredDate"]!.DefaultCellStyle.Format = "MMM dd, yyyy";
+                dgvPurchaseRequests.Columns["RequiredDate"]!.DefaultCellStyle.Format =
+                    "MMM dd, yyyy";
             }
 
             if (dgvPurchaseRequests.Columns.Contains("RequestStatus"))
@@ -134,40 +108,12 @@ namespace SandriasDeliciousConcept.Purchasing
 
             if (dgvPurchaseRequests.Columns.Contains("TotalEstimatedAmount"))
             {
-                dgvPurchaseRequests.Columns["TotalEstimatedAmount"]!.HeaderText = "Estimated Amount";
-                dgvPurchaseRequests.Columns["TotalEstimatedAmount"]!.DefaultCellStyle.Format = "N2";
+                dgvPurchaseRequests.Columns["TotalEstimatedAmount"]!.HeaderText =
+                    "Estimated Amount";
+
+                dgvPurchaseRequests.Columns["TotalEstimatedAmount"]!.DefaultCellStyle.Format =
+                    "N2";
             }
-        }
-
-        private void UpdateSummary(DataTable dt)
-        {
-            int total = dt.Rows.Count;
-            int pending = 0;
-            int approved = 0;
-            int forOrdering = 0;
-
-            foreach (DataRow row in dt.Rows)
-            {
-                string status =
-                    dt.Columns.Contains("RequestStatus") &&
-                    row["RequestStatus"] != DBNull.Value
-                    ? Convert.ToString(row["RequestStatus"])?.Trim().ToLowerInvariant() ?? string.Empty
-                    : string.Empty;
-
-                if (status == "pending")
-                    pending++;
-
-                if (status == "approved")
-                    approved++;
-
-                if (status.Contains("order"))
-                    forOrdering++;
-            }
-
-            label7.Text = total.ToString("00");
-            label8.Text = pending.ToString("00");
-            label9.Text = approved.ToString("00");
-            label10.Text = forOrdering.ToString("00");
         }
 
         private int GetSelectedRequestID()
@@ -179,6 +125,7 @@ namespace SandriasDeliciousConcept.Purchasing
                     "No Selection",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
+
                 return 0;
             }
 
@@ -189,6 +136,7 @@ namespace SandriasDeliciousConcept.Purchasing
                     "Missing Column",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
+
                 return 0;
             }
 
@@ -204,6 +152,7 @@ namespace SandriasDeliciousConcept.Purchasing
                     "Invalid Selection",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
+
                 return 0;
             }
 
@@ -220,6 +169,12 @@ namespace SandriasDeliciousConcept.Purchasing
             SearchPurchaseRequests();
         }
 
+        private void btnRefresh_Click(object? sender, EventArgs e)
+        {
+            txtSearch.Clear();
+            LoadPurchaseRequests();
+        }
+
         private void SearchPurchaseRequests()
         {
             try
@@ -227,13 +182,12 @@ namespace SandriasDeliciousConcept.Purchasing
                 string keyword = txtSearch.Text.Trim();
 
                 DataTable dt = string.IsNullOrWhiteSpace(keyword)
-                    ? _repository.GetAll()
-                    : _repository.Search(keyword);
+                    ? _service.GetAllPurchaseRequests()
+                    : _service.SearchPurchaseRequests(keyword);
 
                 dgvPurchaseRequests.DataSource = dt;
 
                 FormatGrid();
-                UpdateSummary(dt);
                 UpdateRowActionButtons();
             }
             catch (Exception ex)
@@ -283,6 +237,7 @@ namespace SandriasDeliciousConcept.Purchasing
                             "Invalid Date",
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning);
+
                         return;
                     }
 
@@ -309,6 +264,7 @@ namespace SandriasDeliciousConcept.Purchasing
                             "Invalid Budget",
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning);
+
                         return;
                     }
 
@@ -318,7 +274,7 @@ namespace SandriasDeliciousConcept.Purchasing
                 string prNumber =
                     "PR-" + DateTime.Now.ToString("yyyyMMddHHmmss");
 
-                int newRequestID = _repository.Add(
+                int newRequestID = _service.AddPurchaseRequest(
                     prNumber,
                     null,
                     requestedBy.Trim(),
@@ -330,7 +286,8 @@ namespace SandriasDeliciousConcept.Purchasing
                 if (newRequestID > 0)
                 {
                     MessageBox.Show(
-                        "Purchase request created successfully.\n\nPR Number: " + prNumber,
+                        "Purchase request created successfully.\n\nPR Number: " +
+                        prNumber,
                         "Success",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
@@ -365,7 +322,7 @@ namespace SandriasDeliciousConcept.Purchasing
 
             try
             {
-                DataSet ds = _repository.GetById(requestID);
+                DataSet ds = _service.GetPurchaseRequestById(requestID);
 
                 if (ds.Tables.Count == 0 || ds.Tables[0].Rows.Count == 0)
                 {
@@ -402,7 +359,9 @@ namespace SandriasDeliciousConcept.Purchasing
 
                 if (!string.IsNullOrWhiteSpace(requiredDateText))
                 {
-                    if (!DateTime.TryParse(requiredDateText, out DateTime parsedDate))
+                    if (!DateTime.TryParse(
+                        requiredDateText,
+                        out DateTime parsedDate))
                     {
                         MessageBox.Show("Invalid required date.");
                         return;
@@ -426,14 +385,16 @@ namespace SandriasDeliciousConcept.Purchasing
                         CultureInfo.CurrentCulture,
                         out decimal parsedBudget) || parsedBudget < 0)
                     {
-                        MessageBox.Show("Please enter a valid estimated budget.");
+                        MessageBox.Show(
+                            "Please enter a valid estimated budget.");
+
                         return;
                     }
 
                     budget = parsedBudget;
                 }
 
-                _repository.Update(
+                _service.UpdatePurchaseRequest(
                     requestID,
                     GetNullableString(row, "RequisitionReference"),
                     requestedBy.Trim(),
@@ -468,7 +429,7 @@ namespace SandriasDeliciousConcept.Purchasing
 
             try
             {
-                DataSet ds = _repository.GetById(requestID);
+                DataSet ds = _service.GetPurchaseRequestById(requestID);
 
                 if (ds.Tables.Count == 0 || ds.Tables[0].Rows.Count == 0)
                 {
@@ -537,11 +498,170 @@ namespace SandriasDeliciousConcept.Purchasing
 
         private void btnLoadRequisition_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show(
-                "Requisition integration is not yet enabled.\n\nPurchase requests can currently be created manually.",
-                "Requisition Integration",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            try
+            {
+                DataTable requisitions = _service.GetApprovedRequisitions();
+
+                if (requisitions.Rows.Count == 0)
+                {
+                    MessageBox.Show(
+                        "There are currently no approved requisitions available for Purchasing.",
+                        "No Approved Requisitions",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+
+                    return;
+                }
+
+                string availableNumbers = string.Join(
+                    Environment.NewLine,
+                    System.Linq.Enumerable.Select(
+                        requisitions.AsEnumerable(),
+                        row => Convert.ToString(row["RfNumber"]) ?? string.Empty));
+
+                string selectedRfNumber = Interaction.InputBox(
+                    "Enter the RF Number you want to load:\n\n" +
+                    availableNumbers,
+                    "Load Approved Requisition",
+                    "");
+
+                if (string.IsNullOrWhiteSpace(selectedRfNumber))
+                    return;
+
+                DataRow[] matches = requisitions.Select(
+                    "RfNumber = '" + selectedRfNumber.Trim().Replace("'", "''") + "'");
+
+                if (matches.Length == 0)
+                {
+                    MessageBox.Show(
+                        "The RF Number was not found in the approved requisitions list.",
+                        "Requisition Not Found",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    return;
+                }
+
+                DataRow requisition = matches[0];
+
+                int rfId = Convert.ToInt32(requisition["RfId"]);
+
+                DataTable requisitionItems =
+                    _service.GetRequisitionItems(rfId);
+
+                if (requisitionItems.Rows.Count == 0)
+                {
+                    MessageBox.Show(
+                        "The selected requisition has no items. No Purchase Request was created.",
+                        "No Requisition Items",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    return;
+                }
+
+                string rfNumber = Convert.ToString(requisition["RfNumber"]) ?? "";
+
+                string requestedBy =
+                    Convert.ToString(requisition["Requester"]) ?? "";
+
+                string purpose =
+                    Convert.ToString(requisition["Purpose"]) ?? "";
+
+                DateTime? requiredDate = null;
+
+                if (requisition["RequiredDate"] != DBNull.Value)
+                {
+                    requiredDate = Convert.ToDateTime(
+                        requisition["RequiredDate"]);
+                }
+
+                DialogResult confirmation = MessageBox.Show(
+                    "Load this approved requisition into Purchasing?\n\n" +
+                    "RF Number: " + rfNumber + "\n" +
+                    "Requester: " + requestedBy + "\n" +
+                    "Items: " + requisitionItems.Rows.Count + "\n\n" +
+                    "A new Purchase Request will be created with the requisition items.",
+                    "Confirm Requisition",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+
+                if (confirmation != DialogResult.Yes)
+                    return;
+
+                string prNumber =
+                    "PR-" + DateTime.Now.ToString("yyyyMMddHHmmss");
+
+                int newRequestID = _service.AddPurchaseRequest(
+                    prNumber,
+                    rfNumber,
+                    string.IsNullOrWhiteSpace(requestedBy)
+                        ? "Requisition"
+                        : requestedBy,
+                    DateTime.Now,
+                    requiredDate,
+                    string.IsNullOrWhiteSpace(purpose) ? null : purpose,
+                    null,
+                    rfId);
+
+                if (newRequestID <= 0)
+                {
+                    MessageBox.Show(
+                        "The Purchase Request could not be created.",
+                        "Creation Failed",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    return;
+                }
+
+                foreach (DataRow item in requisitionItems.Rows)
+                {
+                    int rfItemId = Convert.ToInt32(item["RfItemId"]);
+
+                    string itemName =
+                        Convert.ToString(item["ItemName"]) ?? "";
+
+                    string unit =
+                        Convert.ToString(item["Unit"]) ?? "";
+
+                    decimal quantity =
+                        Convert.ToDecimal(item["Quantity"]);
+
+                    string? notes = item["Notes"] == DBNull.Value
+                        ? null
+                        : Convert.ToString(item["Notes"]);
+
+                    _service.AddPurchaseRequestItem(
+                        newRequestID,
+                        null,
+                        itemName,
+                        quantity,
+                        unit,
+                        null,
+                        notes,
+                        rfItemId);
+                }
+
+                MessageBox.Show(
+                    "The approved requisition was successfully loaded into Purchasing.\n\n" +
+                    "RF Number: " + rfNumber + "\n" +
+                    "PR Number: " + prNumber + "\n" +
+                    "Items copied: " + requisitionItems.Rows.Count,
+                    "Requisition Loaded",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
+                LoadPurchaseRequests();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Unable to load the requisition.\n\n" + ex.Message,
+                    "Requisition Integration Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
 
         private void btnPrintRequest_Click(object? sender, EventArgs e)
@@ -553,7 +673,7 @@ namespace SandriasDeliciousConcept.Purchasing
 
             try
             {
-                DataSet ds = _repository.GetById(requestID);
+                DataSet ds = _service.GetPurchaseRequestById(requestID);
 
                 if (ds.Tables.Count == 0 || ds.Tables[0].Rows.Count == 0)
                 {
@@ -593,18 +713,20 @@ namespace SandriasDeliciousConcept.Purchasing
                     }
                 }
 
-                using (PrintPreviewDialog preview = new PrintPreviewDialog())
+                using PrintPreviewDialog preview = new PrintPreviewDialog
                 {
-                    preview.Document = _printDocument;
-                    preview.Width = 900;
-                    preview.Height = 700;
-                    preview.ShowDialog(this);
-                }
+                    Document = _printDocument,
+                    Width = 900,
+                    Height = 700
+                };
+
+                preview.ShowDialog(this);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Unable to prepare the purchase request for printing.\n\n" + ex.Message,
+                    "Unable to prepare the purchase request for printing.\n\n" +
+                    ex.Message,
                     "Print Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
@@ -629,57 +751,60 @@ namespace SandriasDeliciousConcept.Purchasing
 
         private string GetString(DataRow row, string column)
         {
-            if (!row.Table.Columns.Contains(column) || row[column] == DBNull.Value)
+            if (!row.Table.Columns.Contains(column) ||
+                row[column] == DBNull.Value)
+            {
                 return string.Empty;
+            }
 
             return Convert.ToString(row[column]) ?? string.Empty;
         }
 
         private string? GetNullableString(DataRow row, string column)
         {
-            if (!row.Table.Columns.Contains(column) || row[column] == DBNull.Value)
+            if (!row.Table.Columns.Contains(column) ||
+                row[column] == DBNull.Value)
+            {
                 return null;
+            }
 
             return Convert.ToString(row[column]);
         }
 
         private string GetDateString(DataRow row, string column)
         {
-            if (!row.Table.Columns.Contains(column) || row[column] == DBNull.Value)
+            if (!row.Table.Columns.Contains(column) ||
+                row[column] == DBNull.Value)
+            {
                 return string.Empty;
+            }
 
-            if (DateTime.TryParse(row[column].ToString(), out DateTime date))
+            if (DateTime.TryParse(
+                row[column].ToString(),
+                out DateTime date))
+            {
                 return date.ToString("MM/dd/yyyy");
+            }
 
             return string.Empty;
         }
 
         private string GetDecimalString(DataRow row, string column)
         {
-            if (!row.Table.Columns.Contains(column) || row[column] == DBNull.Value)
+            if (!row.Table.Columns.Contains(column) ||
+                row[column] == DBNull.Value)
+            {
                 return string.Empty;
+            }
 
-            if (decimal.TryParse(row[column].ToString(), out decimal value))
+            if (decimal.TryParse(
+                row[column].ToString(),
+                out decimal value))
+            {
                 return value.ToString("N2");
+            }
 
             return string.Empty;
         }
-
-        private void btnDashboard_Click(object? sender, EventArgs e) { }
-        private void btnSuppliers_Click(object? sender, EventArgs e) { }
-
-        private void btnPurchaseRequest_Click(object? sender, EventArgs e)
-        {
-            LoadPurchaseRequests();
-        }
-
-        private void button4_Click(object? sender, EventArgs e) { }
-        private void btnPurchaseOrder_Click(object? sender, EventArgs e) { }
-        private void btnPurchaseHIstory_Click(object? sender, EventArgs e) { }
-        private void panel4_Paint(object? sender, PaintEventArgs e) { }
-        private void panel5_Paint(object? sender, PaintEventArgs e) { }
-        private void panel6_Paint(object? sender, PaintEventArgs e) { }
-        private void panel7_Paint(object? sender, PaintEventArgs e) { }
-        private void panel8_Paint(object? sender, PaintEventArgs e) { }
     }
 }

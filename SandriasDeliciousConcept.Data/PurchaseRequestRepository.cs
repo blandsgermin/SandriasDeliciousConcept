@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Data;
 using Microsoft.Data.SqlClient;
 
@@ -10,7 +9,6 @@ namespace SandriasDeliciousConcept.Data
         private readonly string _connectionString =
             DatabaseInitializer.AppConnection;
 
-        // ADD PURCHASE REQUEST
         public int Add(
             string prNumber,
             string? requisitionReference,
@@ -18,7 +16,8 @@ namespace SandriasDeliciousConcept.Data
             DateTime requestDate,
             DateTime? requiredDate,
             string? purpose,
-            decimal? estimatedBudget)
+            decimal? estimatedBudget,
+            int? rfId = null)
         {
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(
@@ -36,15 +35,20 @@ namespace SandriasDeliciousConcept.Data
             command.Parameters.Add("@Purpose", SqlDbType.NVarChar, 500).Value =
                 (object?)purpose ?? DBNull.Value;
 
-            var budgetParameter = command.Parameters.Add(
-                "@EstimatedBudget", SqlDbType.Decimal);
+            var budgetParameter =
+                command.Parameters.Add("@EstimatedBudget", SqlDbType.Decimal);
+
             budgetParameter.Precision = 12;
             budgetParameter.Scale = 2;
             budgetParameter.Value = (object?)estimatedBudget ?? DBNull.Value;
 
-            var outputParameter = command.Parameters.Add(
-                "@NewPurchaseRequestID", SqlDbType.Int);
+            var outputParameter =
+                command.Parameters.Add("@NewPurchaseRequestID", SqlDbType.Int);
+
             outputParameter.Direction = ParameterDirection.Output;
+
+            command.Parameters.Add("@RFId", SqlDbType.Int).Value =
+                (object?)rfId ?? DBNull.Value;
 
             connection.Open();
             command.ExecuteNonQuery();
@@ -52,7 +56,6 @@ namespace SandriasDeliciousConcept.Data
             return Convert.ToInt32(outputParameter.Value);
         }
 
-        // GET ALL PURCHASE REQUESTS
         public DataTable GetAll()
         {
             using var connection = new SqlConnection(_connectionString);
@@ -68,7 +71,6 @@ namespace SandriasDeliciousConcept.Data
             return table;
         }
 
-        // GET PURCHASE REQUEST AND ITS ITEMS
         public DataSet GetById(int purchaseRequestID)
         {
             using var connection = new SqlConnection(_connectionString);
@@ -86,7 +88,6 @@ namespace SandriasDeliciousConcept.Data
             return dataSet;
         }
 
-        // SEARCH PURCHASE REQUESTS
         public DataTable Search(string searchText)
         {
             using var connection = new SqlConnection(_connectionString);
@@ -104,7 +105,6 @@ namespace SandriasDeliciousConcept.Data
             return table;
         }
 
-        // UPDATE PURCHASE REQUEST
         public void Update(
             int purchaseRequestID,
             string? requisitionReference,
@@ -130,8 +130,9 @@ namespace SandriasDeliciousConcept.Data
             command.Parameters.Add("@Purpose", SqlDbType.NVarChar, 500).Value =
                 (object?)purpose ?? DBNull.Value;
 
-            var budgetParameter = command.Parameters.Add(
-                "@EstimatedBudget", SqlDbType.Decimal);
+            var budgetParameter =
+                command.Parameters.Add("@EstimatedBudget", SqlDbType.Decimal);
+
             budgetParameter.Precision = 12;
             budgetParameter.Scale = 2;
             budgetParameter.Value = (object?)estimatedBudget ?? DBNull.Value;
@@ -140,7 +141,6 @@ namespace SandriasDeliciousConcept.Data
             command.ExecuteNonQuery();
         }
 
-        // CHANGE PURCHASE REQUEST STATUS
         public void SetStatus(int purchaseRequestID, string requestStatus)
         {
             using var connection = new SqlConnection(_connectionString);
@@ -148,6 +148,7 @@ namespace SandriasDeliciousConcept.Data
                 "dbo.usp_PurchaseRequest_SetStatus", connection);
 
             command.CommandType = CommandType.StoredProcedure;
+
             command.Parameters.Add("@PurchaseRequestID", SqlDbType.Int).Value =
                 purchaseRequestID;
             command.Parameters.Add("@RequestStatus", SqlDbType.NVarChar, 30).Value =
@@ -157,7 +158,6 @@ namespace SandriasDeliciousConcept.Data
             command.ExecuteNonQuery();
         }
 
-        // DELETE PURCHASE REQUEST
         public void Delete(int purchaseRequestID)
         {
             using var connection = new SqlConnection(_connectionString);
@@ -172,7 +172,6 @@ namespace SandriasDeliciousConcept.Data
             command.ExecuteNonQuery();
         }
 
-        // ADD PURCHASE REQUEST ITEM
         public void AddItem(
             int purchaseRequestID,
             string? itemCode,
@@ -180,7 +179,8 @@ namespace SandriasDeliciousConcept.Data
             decimal quantity,
             string unit,
             decimal? estimatedUnitPrice,
-            string? remarks)
+            string? remarks,
+            int? rfItemId = null)
         {
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(
@@ -195,16 +195,18 @@ namespace SandriasDeliciousConcept.Data
             command.Parameters.Add("@ItemName", SqlDbType.NVarChar, 300).Value =
                 itemName;
 
-            var quantityParameter = command.Parameters.Add(
-                "@Quantity", SqlDbType.Decimal);
+            var quantityParameter =
+                command.Parameters.Add("@Quantity", SqlDbType.Decimal);
+
             quantityParameter.Precision = 12;
             quantityParameter.Scale = 2;
             quantityParameter.Value = quantity;
 
             command.Parameters.Add("@Unit", SqlDbType.NVarChar, 60).Value = unit;
 
-            var priceParameter = command.Parameters.Add(
-                "@EstimatedUnitPrice", SqlDbType.Decimal);
+            var priceParameter =
+                command.Parameters.Add("@EstimatedUnitPrice", SqlDbType.Decimal);
+
             priceParameter.Precision = 12;
             priceParameter.Scale = 2;
             priceParameter.Value = (object?)estimatedUnitPrice ?? DBNull.Value;
@@ -212,11 +214,13 @@ namespace SandriasDeliciousConcept.Data
             command.Parameters.Add("@Remarks", SqlDbType.NVarChar, 500).Value =
                 (object?)remarks ?? DBNull.Value;
 
+            command.Parameters.Add("@RFItemId", SqlDbType.Int).Value =
+                (object?)rfItemId ?? DBNull.Value;
+
             connection.Open();
             command.ExecuteNonQuery();
         }
 
-        // GET ITEMS FOR A PURCHASE REQUEST
         public DataTable GetItems(int purchaseRequestID)
         {
             using var connection = new SqlConnection(_connectionString);
@@ -234,7 +238,6 @@ namespace SandriasDeliciousConcept.Data
             return table;
         }
 
-        // DELETE PURCHASE REQUEST ITEM
         public void DeleteItem(int requestItemID)
         {
             using var connection = new SqlConnection(_connectionString);
@@ -247,6 +250,60 @@ namespace SandriasDeliciousConcept.Data
 
             connection.Open();
             command.ExecuteNonQuery();
+        }
+
+        public DataTable GetApprovedRequisitions()
+        {
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(@"
+                SELECT
+                    RfId,
+                    RfNumber,
+                    RequestDate,
+                    Requester,
+                    CustomerName,
+                    EventDate,
+                    Venue,
+                    Pax,
+                    Menu,
+                    Purpose,
+                    RequiredDate,
+                    Status,
+                    OrderType
+                FROM dbo.RF
+                WHERE Status = N'Approved'
+                ORDER BY RequestDate DESC;", connection);
+
+            using var adapter = new SqlDataAdapter(command);
+            var table = new DataTable();
+
+            adapter.Fill(table);
+            return table;
+        }
+
+        public DataTable GetRequisitionItems(int rfId)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(@"
+                SELECT
+                    RfItemId,
+                    RfId,
+                    ItemId,
+                    ItemName,
+                    Unit,
+                    Quantity,
+                    Notes
+                FROM dbo.RFItem
+                WHERE RfId = @RfId
+                ORDER BY RfItemId;", connection);
+
+            command.Parameters.Add("@RfId", SqlDbType.Int).Value = rfId;
+
+            using var adapter = new SqlDataAdapter(command);
+            var table = new DataTable();
+
+            adapter.Fill(table);
+            return table;
         }
     }
 }

@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Drawing;
 using System.Windows.Forms;
 
 namespace SandriasDeliciousConcept.Purchasing
@@ -16,20 +15,11 @@ namespace SandriasDeliciousConcept.Purchasing
 
         public void PrepareForDashboard()
         {
-            panel1.Visible = false;
-
-            panel3.Visible = true;
-            panel3.Dock = DockStyle.Top;
-            panel3.Height = 65;
-
-            panel4.Dock = DockStyle.Fill;
-
-            PerformLayout();
+            // Kept for backward compatibility if called by any caller
         }
 
         private void QuotationsForm_Load(object? sender, EventArgs e)
         {
-            ConfigureGrid();
             UpdateRowActionButtons();
         }
 
@@ -48,30 +38,6 @@ namespace SandriasDeliciousConcept.Purchasing
             btnEditQuotation.Enabled = hasSelection;
             btnPrintQuotation.Enabled = hasSelection;
         }
-
-        private void ConfigureGrid()
-        {
-            dgvQuotations.ReadOnly = true;
-            dgvQuotations.AllowUserToAddRows = false;
-            dgvQuotations.AllowUserToDeleteRows = false;
-            dgvQuotations.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvQuotations.MultiSelect = false;
-            dgvQuotations.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-
-            dgvQuotations.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(245, 248, 248);
-            dgvQuotations.ColumnHeadersDefaultCellStyle.ForeColor = Color.DarkSlateGray;
-            dgvQuotations.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            dgvQuotations.DefaultCellStyle.SelectionBackColor = Color.FromArgb(220, 242, 242);
-            dgvQuotations.DefaultCellStyle.SelectionForeColor = Color.Black;
-            dgvQuotations.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(250, 252, 252);
-        }
-
-        private void btnDashboard_Click(object? sender, EventArgs e) { }
-        private void btnSuppliers_Click(object? sender, EventArgs e) { }
-        private void btnPurchaseRequest_Click(object? sender, EventArgs e) { }
-        private void btnQuotations_Click(object? sender, EventArgs e) { }
-        private void btnPurchaseOrder_Click(object? sender, EventArgs e) { }
-        private void btnPurchaseHistory_Click(object? sender, EventArgs e) { }
 
         private void btnNewQuotation_Click(object? sender, EventArgs e)
         {

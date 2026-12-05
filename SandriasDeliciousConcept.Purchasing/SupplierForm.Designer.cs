@@ -1,16 +1,37 @@
-﻿namespace SandriasDeliciousConcept.Purchasing
+﻿using System.Drawing;
+using System.Windows.Forms;
+
+namespace SandriasDeliciousConcept.Purchasing
 {
     partial class SupplierForm
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        private FlowLayoutPanel pnlTop;
+        private Label label1;
+        private TextBox txtSearch;
+        private ComboBox cmbSearchFilter;
+        private Button btnSearch;
+        private Button btnAdd;
+        private Button btnEdit;
+        private Button btnView;
+        private Button btnSave;
+        private Button btnStatus;
+        private Button btnRefresh;
+        private Panel pnlDetailsContainer;
+        private GroupBox grpSupplierDetails;
+        private Label label2;
+        private TextBox txtSupplierName;
+        private Label label3;
+        private TextBox txtContactPerson;
+        private Label label4;
+        private TextBox txtContactNumber;
+        private Label label5;
+        private TextBox txtEmail;
+        private Label label6;
+        private TextBox txtAddress;
+        private DataGridView dgvSuppliers;
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,20 +43,20 @@
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
-            dgvSuppliers = new DataGridView();
+            pnlTop = new FlowLayoutPanel();
+            label1 = new Label();
+            txtSearch = new TextBox();
+            cmbSearchFilter = new ComboBox();
+            btnSearch = new Button();
             btnAdd = new Button();
             btnEdit = new Button();
             btnView = new Button();
+            btnSave = new Button();
             btnStatus = new Button();
-            btnSearch = new Button();
-            txtSearch = new TextBox();
-            label1 = new Label();
+            btnRefresh = new Button();
+            pnlDetailsContainer = new Panel();
             grpSupplierDetails = new GroupBox();
             label6 = new Label();
             label5 = new Label();
@@ -47,449 +68,261 @@
             txtContactNumber = new TextBox();
             txtContactPerson = new TextBox();
             txtSupplierName = new TextBox();
-            cmbSearchFilter = new ComboBox();
-            btnSave = new Button();
-            btnRefresh = new Button();
-            panel1 = new Panel();
-            label8 = new Label();
-            btnPurchaseHistory = new Button();
-            btnPurchaseOrder = new Button();
-            btnQuotations = new Button();
-            btnPurchaseRequest = new Button();
-            btnSuppliers = new Button();
-            btnDashboard = new Button();
-            label7 = new Label();
-            panel2 = new Panel();
-            label9 = new Label();
-            ((System.ComponentModel.ISupportInitialize)dgvSuppliers).BeginInit();
+            dgvSuppliers = new DataGridView();
+
+            pnlTop.SuspendLayout();
+            pnlDetailsContainer.SuspendLayout();
             grpSupplierDetails.SuspendLayout();
-            panel1.SuspendLayout();
-            panel2.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvSuppliers).BeginInit();
             SuspendLayout();
+
             // 
-            // dgvSuppliers
+            // pnlTop
             // 
-            dgvSuppliers.AllowUserToAddRows = false;
-            dgvSuppliers.AllowUserToDeleteRows = false;
-            dgvSuppliers.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            dgvSuppliers.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvSuppliers.BackgroundColor = Color.White;
-            dgvSuppliers.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvSuppliers.Location = new Point(242, 334);
-            dgvSuppliers.MultiSelect = false;
-            dgvSuppliers.Name = "dgvSuppliers";
-            dgvSuppliers.ReadOnly = true;
-            dgvSuppliers.RowHeadersWidth = 51;
-            dgvSuppliers.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvSuppliers.Size = new Size(714, 302);
-            dgvSuppliers.TabIndex = 0;
-            dgvSuppliers.CellContentClick += dgvSuppliers_CellContentClick;
-            // 
-            // btnAdd
-            // 
-            btnAdd.Location = new Point(785, 89);
-            btnAdd.Name = "btnAdd";
-            btnAdd.Size = new Size(94, 29);
-            btnAdd.TabIndex = 1;
-            btnAdd.Text = "Add";
-            btnAdd.UseVisualStyleBackColor = true;
-            btnAdd.Click += btnAdd_Click_1;
-            // 
-            // btnEdit
-            // 
-            btnEdit.Location = new Point(785, 124);
-            btnEdit.Name = "btnEdit";
-            btnEdit.Size = new Size(94, 29);
-            btnEdit.TabIndex = 2;
-            btnEdit.Text = "Edit";
-            btnEdit.UseVisualStyleBackColor = true;
-            btnEdit.Click += btnEdit_Click;
-            // 
-            // btnView
-            // 
-            btnView.Location = new Point(785, 159);
-            btnView.Name = "btnView";
-            btnView.Size = new Size(94, 29);
-            btnView.TabIndex = 3;
-            btnView.Text = "View";
-            btnView.UseVisualStyleBackColor = true;
-            btnView.Click += btnView_Click;
-            // 
-            // btnStatus
-            // 
-            btnStatus.Location = new Point(785, 194);
-            btnStatus.Name = "btnStatus";
-            btnStatus.Size = new Size(94, 29);
-            btnStatus.TabIndex = 4;
-            btnStatus.Text = "Status";
-            btnStatus.UseVisualStyleBackColor = true;
-            btnStatus.Click += btnStatus_Click;
-            // 
-            // btnSearch
-            // 
-            btnSearch.Location = new Point(755, 287);
-            btnSearch.Name = "btnSearch";
-            btnSearch.Size = new Size(94, 29);
-            btnSearch.TabIndex = 5;
-            btnSearch.Text = "Search";
-            btnSearch.UseVisualStyleBackColor = true;
-            btnSearch.Click += btnSearch_Click;
-            // 
-            // txtSearch
-            // 
-            txtSearch.Location = new Point(286, 290);
-            txtSearch.Name = "txtSearch";
-            txtSearch.PlaceholderText = "Search supplier name...";
-            txtSearch.Size = new Size(310, 27);
-            txtSearch.TabIndex = 6;
-            txtSearch.TextChanged += txtSearch_TextChanged;
+            pnlTop.AutoSize = true;
+            pnlTop.Controls.Add(label1);
+            pnlTop.Controls.Add(txtSearch);
+            pnlTop.Controls.Add(cmbSearchFilter);
+            pnlTop.Controls.Add(btnSearch);
+            pnlTop.Controls.Add(btnAdd);
+            pnlTop.Controls.Add(btnEdit);
+            pnlTop.Controls.Add(btnView);
+            pnlTop.Controls.Add(btnSave);
+            pnlTop.Controls.Add(btnStatus);
+            pnlTop.Controls.Add(btnRefresh);
+            pnlTop.Dock = DockStyle.Top;
+            pnlTop.Location = new Point(0, 0);
+            pnlTop.Name = "pnlTop";
+            pnlTop.Padding = new Padding(8);
+            pnlTop.Size = new Size(1050, 46);
+            pnlTop.TabIndex = 0;
+
             // 
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new Point(227, 296);
+            label1.Margin = new Padding(0, 7, 4, 0);
             label1.Name = "label1";
-            label1.Size = new Size(53, 20);
-            label1.TabIndex = 7;
-            label1.Text = "Search";
+            label1.TabIndex = 0;
+            label1.Text = "Search:";
+
             // 
-            // grpSupplierDetails
+            // txtSearch
             // 
-            grpSupplierDetails.Controls.Add(label6);
-            grpSupplierDetails.Controls.Add(label5);
-            grpSupplierDetails.Controls.Add(label4);
-            grpSupplierDetails.Controls.Add(label3);
-            grpSupplierDetails.Controls.Add(label2);
-            grpSupplierDetails.Controls.Add(txtAddress);
-            grpSupplierDetails.Controls.Add(txtEmail);
-            grpSupplierDetails.Controls.Add(txtContactNumber);
-            grpSupplierDetails.Controls.Add(txtContactPerson);
-            grpSupplierDetails.Controls.Add(txtSupplierName);
-            grpSupplierDetails.Location = new Point(344, 80);
-            grpSupplierDetails.Name = "grpSupplierDetails";
-            grpSupplierDetails.Size = new Size(405, 193);
-            grpSupplierDetails.TabIndex = 8;
-            grpSupplierDetails.TabStop = false;
-            grpSupplierDetails.Text = "Supplier Information";
-            // 
-            // label6
-            // 
-            label6.AutoSize = true;
-            label6.Location = new Point(7, 166);
-            label6.Name = "label6";
-            label6.Size = new Size(62, 20);
-            label6.TabIndex = 9;
-            label6.Text = "Address";
-            // 
-            // label5
-            // 
-            label5.AutoSize = true;
-            label5.Location = new Point(7, 129);
-            label5.Name = "label5";
-            label5.Size = new Size(46, 20);
-            label5.TabIndex = 8;
-            label5.Text = "Email";
-            // 
-            // label4
-            // 
-            label4.AutoSize = true;
-            label4.Location = new Point(6, 96);
-            label4.Name = "label4";
-            label4.Size = new Size(118, 20);
-            label4.TabIndex = 7;
-            label4.Text = "Contact Number";
-            // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.Location = new Point(7, 63);
-            label3.Name = "label3";
-            label3.Size = new Size(107, 20);
-            label3.TabIndex = 6;
-            label3.Text = "Contact Person";
-            // 
-            // label2
-            // 
-            label2.AutoSize = true;
-            label2.Location = new Point(6, 30);
-            label2.Name = "label2";
-            label2.Size = new Size(108, 20);
-            label2.TabIndex = 5;
-            label2.Text = "Supplier Name";
-            // 
-            // txtAddress
-            // 
-            txtAddress.Location = new Point(126, 159);
-            txtAddress.Name = "txtAddress";
-            txtAddress.Size = new Size(263, 27);
-            txtAddress.TabIndex = 4;
-            // 
-            // txtEmail
-            // 
-            txtEmail.Location = new Point(126, 122);
-            txtEmail.Name = "txtEmail";
-            txtEmail.Size = new Size(263, 27);
-            txtEmail.TabIndex = 3;
-            // 
-            // txtContactNumber
-            // 
-            txtContactNumber.Location = new Point(126, 89);
-            txtContactNumber.Name = "txtContactNumber";
-            txtContactNumber.Size = new Size(263, 27);
-            txtContactNumber.TabIndex = 2;
-            // 
-            // txtContactPerson
-            // 
-            txtContactPerson.Location = new Point(126, 56);
-            txtContactPerson.Name = "txtContactPerson";
-            txtContactPerson.Size = new Size(263, 27);
-            txtContactPerson.TabIndex = 1;
-            // 
-            // txtSupplierName
-            // 
-            txtSupplierName.Location = new Point(126, 23);
-            txtSupplierName.Name = "txtSupplierName";
-            txtSupplierName.Size = new Size(263, 27);
-            txtSupplierName.TabIndex = 0;
-            txtSupplierName.TextChanged += txtSupplierName_TextChanged;
+            txtSearch.Margin = new Padding(3, 4, 4, 3);
+            txtSearch.Name = "txtSearch";
+            txtSearch.PlaceholderText = "Search suppliers...";
+            txtSearch.Size = new Size(190, 23);
+            txtSearch.TabIndex = 1;
+            txtSearch.TextChanged += txtSearch_TextChanged;
+
             // 
             // cmbSearchFilter
             // 
             cmbSearchFilter.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbSearchFilter.FormattingEnabled = true;
-            cmbSearchFilter.Location = new Point(602, 289);
+            cmbSearchFilter.Margin = new Padding(3, 4, 6, 3);
             cmbSearchFilter.Name = "cmbSearchFilter";
-            cmbSearchFilter.Size = new Size(147, 28);
-            cmbSearchFilter.TabIndex = 9;
+            cmbSearchFilter.Size = new Size(135, 23);
+            cmbSearchFilter.TabIndex = 2;
             cmbSearchFilter.SelectedIndexChanged += cmbSearchFilter_SelectedIndexChanged;
-            cmbSearchFilter.Click += cmbSearchFilter_SelectedIndexChanged;
+
+            // 
+            // btnSearch
+            // 
+            btnSearch.Name = "btnSearch";
+            btnSearch.Size = new Size(75, 27);
+            btnSearch.TabIndex = 3;
+            btnSearch.Text = "Search";
+            btnSearch.UseVisualStyleBackColor = true;
+            btnSearch.Click += btnSearch_Click;
+
+            // 
+            // btnAdd
+            // 
+            btnAdd.Name = "btnAdd";
+            btnAdd.Size = new Size(70, 27);
+            btnAdd.TabIndex = 4;
+            btnAdd.Text = "New";
+            btnAdd.UseVisualStyleBackColor = true;
+            btnAdd.Click += btnAdd_Click;
+
+            // 
+            // btnEdit
+            // 
+            btnEdit.Name = "btnEdit";
+            btnEdit.Size = new Size(70, 27);
+            btnEdit.TabIndex = 5;
+            btnEdit.Text = "Edit";
+            btnEdit.UseVisualStyleBackColor = true;
+            btnEdit.Click += btnEdit_Click;
+
+            // 
+            // btnView
+            // 
+            btnView.Name = "btnView";
+            btnView.Size = new Size(70, 27);
+            btnView.TabIndex = 6;
+            btnView.Text = "View";
+            btnView.UseVisualStyleBackColor = true;
+            btnView.Click += btnView_Click;
+
             // 
             // btnSave
             // 
-            btnSave.Location = new Point(785, 229);
             btnSave.Name = "btnSave";
-            btnSave.Size = new Size(94, 29);
-            btnSave.TabIndex = 10;
+            btnSave.Size = new Size(70, 27);
+            btnSave.TabIndex = 7;
             btnSave.Text = "Save";
             btnSave.UseVisualStyleBackColor = true;
             btnSave.Click += btnSave_Click;
+
+            // 
+            // btnStatus
+            // 
+            btnStatus.Name = "btnStatus";
+            btnStatus.Size = new Size(85, 27);
+            btnStatus.TabIndex = 8;
+            btnStatus.Text = "Set Status";
+            btnStatus.UseVisualStyleBackColor = true;
+            btnStatus.Click += btnStatus_Click;
+
             // 
             // btnRefresh
             // 
-            btnRefresh.Location = new Point(855, 288);
             btnRefresh.Name = "btnRefresh";
-            btnRefresh.Size = new Size(94, 29);
-            btnRefresh.TabIndex = 11;
+            btnRefresh.Size = new Size(75, 27);
+            btnRefresh.TabIndex = 9;
             btnRefresh.Text = "Refresh";
             btnRefresh.UseVisualStyleBackColor = true;
             btnRefresh.Click += btnRefresh_Click;
+
             // 
-            // panel1
+            // pnlDetailsContainer
             // 
-            panel1.BackColor = Color.DarkSlateGray;
-            panel1.Controls.Add(label8);
-            panel1.Controls.Add(btnPurchaseHistory);
-            panel1.Controls.Add(btnPurchaseOrder);
-            panel1.Controls.Add(btnQuotations);
-            panel1.Controls.Add(btnPurchaseRequest);
-            panel1.Controls.Add(btnSuppliers);
-            panel1.Controls.Add(btnDashboard);
-            panel1.Controls.Add(label7);
-            panel1.Location = new Point(-1, 1);
-            panel1.Name = "panel1";
-            panel1.Size = new Size(230, 661);
-            panel1.TabIndex = 12;
+            pnlDetailsContainer.Controls.Add(grpSupplierDetails);
+            pnlDetailsContainer.Dock = DockStyle.Top;
+            pnlDetailsContainer.Location = new Point(0, 46);
+            pnlDetailsContainer.Name = "pnlDetailsContainer";
+            pnlDetailsContainer.Padding = new Padding(8, 2, 8, 8);
+            pnlDetailsContainer.Size = new Size(1050, 128);
+            pnlDetailsContainer.TabIndex = 1;
+
             // 
-            // label8
+            // grpSupplierDetails
             // 
-            label8.AutoSize = true;
-            label8.ForeColor = Color.White;
-            label8.Location = new Point(50, 198);
-            label8.Name = "label8";
-            label8.Size = new Size(129, 20);
-            label8.TabIndex = 7;
-            label8.Text = "Delicious Concept";
+            grpSupplierDetails.Controls.Add(label2);
+            grpSupplierDetails.Controls.Add(txtSupplierName);
+            grpSupplierDetails.Controls.Add(label3);
+            grpSupplierDetails.Controls.Add(txtContactPerson);
+            grpSupplierDetails.Controls.Add(label4);
+            grpSupplierDetails.Controls.Add(txtContactNumber);
+            grpSupplierDetails.Controls.Add(label5);
+            grpSupplierDetails.Controls.Add(txtEmail);
+            grpSupplierDetails.Controls.Add(label6);
+            grpSupplierDetails.Controls.Add(txtAddress);
+            grpSupplierDetails.Dock = DockStyle.Fill;
+            grpSupplierDetails.Location = new Point(8, 2);
+            grpSupplierDetails.Name = "grpSupplierDetails";
+            grpSupplierDetails.Size = new Size(1034, 118);
+            grpSupplierDetails.TabIndex = 0;
+            grpSupplierDetails.TabStop = false;
+            grpSupplierDetails.Text = "Supplier Information";
+
+            // Row 1: Supplier Name, Contact Person, Contact Number
+            label2.AutoSize = true;
+            label2.Location = new Point(12, 28);
+            label2.Name = "label2";
+            label2.Text = "Supplier Name:";
+
+            txtSupplierName.Location = new Point(112, 24);
+            txtSupplierName.Name = "txtSupplierName";
+            txtSupplierName.Size = new Size(210, 23);
+            txtSupplierName.TabIndex = 0;
+
+            label3.AutoSize = true;
+            label3.Location = new Point(340, 28);
+            label3.Name = "label3";
+            label3.Text = "Contact Person:";
+
+            txtContactPerson.Location = new Point(445, 24);
+            txtContactPerson.Name = "txtContactPerson";
+            txtContactPerson.Size = new Size(210, 23);
+            txtContactPerson.TabIndex = 1;
+
+            label4.AutoSize = true;
+            label4.Location = new Point(675, 28);
+            label4.Name = "label4";
+            label4.Text = "Contact No.:";
+
+            txtContactNumber.Location = new Point(760, 24);
+            txtContactNumber.Name = "txtContactNumber";
+            txtContactNumber.Size = new Size(210, 23);
+            txtContactNumber.TabIndex = 2;
+
+            // Row 2: Email & Address
+            label5.AutoSize = true;
+            label5.Location = new Point(12, 68);
+            label5.Name = "label5";
+            label5.Text = "Email:";
+
+            txtEmail.Location = new Point(112, 64);
+            txtEmail.Name = "txtEmail";
+            txtEmail.Size = new Size(210, 23);
+            txtEmail.TabIndex = 3;
+
+            label6.AutoSize = true;
+            label6.Location = new Point(340, 68);
+            label6.Name = "label6";
+            label6.Text = "Address:";
+
+            txtAddress.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtAddress.Location = new Point(445, 64);
+            txtAddress.Name = "txtAddress";
+            txtAddress.Size = new Size(525, 23);
+            txtAddress.TabIndex = 4;
+
             // 
-            // btnPurchaseHistory
+            // dgvSuppliers
             // 
-            btnPurchaseHistory.FlatAppearance.BorderSize = 0;
-            btnPurchaseHistory.FlatStyle = FlatStyle.Flat;
-            btnPurchaseHistory.ForeColor = Color.White;
-            btnPurchaseHistory.Location = new Point(0, 559);
-            btnPurchaseHistory.Name = "btnPurchaseHistory";
-            btnPurchaseHistory.Size = new Size(227, 45);
-            btnPurchaseHistory.TabIndex = 6;
-            btnPurchaseHistory.Text = "Purchase History";
-            btnPurchaseHistory.UseVisualStyleBackColor = true;
-            btnPurchaseHistory.Click += btnPurchaseHistory_Click;
-            // 
-            // btnPurchaseOrder
-            // 
-            btnPurchaseOrder.FlatAppearance.BorderSize = 0;
-            btnPurchaseOrder.FlatStyle = FlatStyle.Flat;
-            btnPurchaseOrder.ForeColor = Color.White;
-            btnPurchaseOrder.Location = new Point(0, 508);
-            btnPurchaseOrder.Name = "btnPurchaseOrder";
-            btnPurchaseOrder.Size = new Size(227, 45);
-            btnPurchaseOrder.TabIndex = 5;
-            btnPurchaseOrder.Text = "Purchase Order";
-            btnPurchaseOrder.UseVisualStyleBackColor = true;
-            btnPurchaseOrder.Click += btnPurchaseOrder_Click;
-            // 
-            // btnQuotations
-            // 
-            btnQuotations.FlatAppearance.BorderSize = 0;
-            btnQuotations.FlatStyle = FlatStyle.Flat;
-            btnQuotations.ForeColor = Color.White;
-            btnQuotations.Location = new Point(0, 458);
-            btnQuotations.Name = "btnQuotations";
-            btnQuotations.Size = new Size(227, 45);
-            btnQuotations.TabIndex = 4;
-            btnQuotations.Text = "Quotations";
-            btnQuotations.UseVisualStyleBackColor = true;
-            btnQuotations.Click += btnQuotations_Click;
-            // 
-            // btnPurchaseRequest
-            // 
-            btnPurchaseRequest.FlatAppearance.BorderSize = 0;
-            btnPurchaseRequest.FlatStyle = FlatStyle.Flat;
-            btnPurchaseRequest.ForeColor = Color.White;
-            btnPurchaseRequest.Location = new Point(3, 408);
-            btnPurchaseRequest.Name = "btnPurchaseRequest";
-            btnPurchaseRequest.Size = new Size(227, 45);
-            btnPurchaseRequest.TabIndex = 3;
-            btnPurchaseRequest.Text = "Purchase Request";
-            btnPurchaseRequest.UseVisualStyleBackColor = true;
-            btnPurchaseRequest.Click += btnPurchaseRequest_Click;
-            // 
-            // btnSuppliers
-            // 
-            btnSuppliers.BackColor = Color.Teal;
-            btnSuppliers.FlatAppearance.BorderSize = 0;
-            btnSuppliers.FlatStyle = FlatStyle.Flat;
-            btnSuppliers.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold);
-            btnSuppliers.ForeColor = Color.White;
-            btnSuppliers.Location = new Point(0, 358);
-            btnSuppliers.Name = "btnSuppliers";
-            btnSuppliers.Size = new Size(227, 45);
-            btnSuppliers.TabIndex = 2;
-            btnSuppliers.Text = "Suppliers";
-            btnSuppliers.UseVisualStyleBackColor = false;
-            btnSuppliers.Click += btnSuppliers_Click;
-            // 
-            // btnDashboard
-            // 
-            btnDashboard.FlatAppearance.BorderSize = 0;
-            btnDashboard.FlatStyle = FlatStyle.Flat;
-            btnDashboard.ForeColor = Color.White;
-            btnDashboard.Location = new Point(0, 308);
-            btnDashboard.Name = "btnDashboard";
-            btnDashboard.Size = new Size(227, 45);
-            btnDashboard.TabIndex = 1;
-            btnDashboard.Text = "Dashboard";
-            btnDashboard.UseVisualStyleBackColor = true;
-            btnDashboard.Click += btnDashboard_Click;
-            // 
-            // label7
-            // 
-            label7.AutoSize = true;
-            label7.Font = new Font("Segoe UI", 22.2F, FontStyle.Bold);
-            label7.ForeColor = Color.White;
-            label7.Location = new Point(30, 135);
-            label7.Name = "label7";
-            label7.Size = new Size(170, 50);
-            label7.TabIndex = 0;
-            label7.Text = "Sandrias";
-            // 
-            // panel2
-            // 
-            panel2.BackColor = Color.White;
-            panel2.Controls.Add(label9);
-            panel2.ForeColor = SystemColors.ControlLightLight;
-            panel2.Location = new Point(227, 1);
-            panel2.Name = "panel2";
-            panel2.Size = new Size(755, 58);
-            panel2.TabIndex = 13;
-            // 
-            // label9
-            // 
-            label9.AutoSize = true;
-            label9.Font = new Font("Segoe UI", 19.8F, FontStyle.Bold);
-            label9.ForeColor = Color.DarkSlateGray;
-            label9.Location = new Point(4, 8);
-            label9.Name = "label9";
-            label9.Size = new Size(237, 45);
-            label9.TabIndex = 0;
-            label9.Text = "Supplier Form";
+            dgvSuppliers.AllowUserToAddRows = false;
+            dgvSuppliers.AllowUserToDeleteRows = false;
+            dgvSuppliers.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvSuppliers.Dock = DockStyle.Fill;
+            dgvSuppliers.Location = new Point(0, 174);
+            dgvSuppliers.MultiSelect = false;
+            dgvSuppliers.Name = "dgvSuppliers";
+            dgvSuppliers.ReadOnly = true;
+            dgvSuppliers.RowHeadersVisible = false;
+            dgvSuppliers.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvSuppliers.Size = new Size(1050, 426);
+            dgvSuppliers.TabIndex = 2;
+            dgvSuppliers.CellContentClick += dgvSuppliers_CellContentClick;
+
             // 
             // SupplierForm
             // 
-            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.WhiteSmoke;
-            ClientSize = new Size(982, 662);
-            Controls.Add(panel2);
-            Controls.Add(panel1);
-            Controls.Add(btnRefresh);
-            Controls.Add(btnSave);
-            Controls.Add(cmbSearchFilter);
-            Controls.Add(grpSupplierDetails);
-            Controls.Add(label1);
-            Controls.Add(txtSearch);
-            Controls.Add(btnSearch);
-            Controls.Add(btnStatus);
-            Controls.Add(btnView);
-            Controls.Add(btnEdit);
-            Controls.Add(btnAdd);
+            ClientSize = new Size(1050, 600);
             Controls.Add(dgvSuppliers);
+            Controls.Add(pnlDetailsContainer);
+            Controls.Add(pnlTop);
+            MinimumSize = new Size(920, 480);
             Name = "SupplierForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Supplier Management";
-            ((System.ComponentModel.ISupportInitialize)dgvSuppliers).EndInit();
+            Text = "Suppliers";
+
+            pnlTop.ResumeLayout(false);
+            pnlTop.PerformLayout();
+            pnlDetailsContainer.ResumeLayout(false);
             grpSupplierDetails.ResumeLayout(false);
             grpSupplierDetails.PerformLayout();
-            panel1.ResumeLayout(false);
-            panel1.PerformLayout();
-            panel2.ResumeLayout(false);
-            panel2.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvSuppliers).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
 
         #endregion
-
-        private DataGridView dgvSuppliers;
-        private Button btnAdd;
-        private Button btnEdit;
-        private Button btnView;
-        private Button btnStatus;
-        private Button btnSearch;
-        private TextBox txtSearch;
-        private Label label1;
-        private GroupBox grpSupplierDetails;
-        private Label label5;
-        private Label label4;
-        private Label label3;
-        private Label label2;
-        private TextBox txtAddress;
-        private TextBox txtEmail;
-        private TextBox txtContactNumber;
-        private TextBox txtContactPerson;
-        private TextBox txtSupplierName;
-        private Label label6;
-        private ComboBox cmbSearchFilter;
-        private Button btnSave;
-        private Button btnRefresh;
-        private Panel panel1;
-        private Panel panel2;
-        private Label label7;
-        private Button btnDashboard;
-        private Button btnSuppliers;
-        private Button btnPurchaseRequest;
-        private Button btnQuotations;
-        private Button btnPurchaseHistory;
-        private Button btnPurchaseOrder;
-        private Label label8;
-        private Label label9;
     }
 }

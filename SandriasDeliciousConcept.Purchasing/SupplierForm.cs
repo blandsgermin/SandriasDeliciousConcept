@@ -1,27 +1,22 @@
 ﻿using SandriasDeliciousConcept.Data;
 using System;
 using System.Data;
-using System.Drawing;
 using System.Windows.Forms;
 
 namespace SandriasDeliciousConcept.Purchasing
 {
     public partial class SupplierForm : Form
     {
-        private readonly SupplierRepository repository =
-            new SupplierRepository();
+        private readonly SupplierRepository repository = new SupplierRepository();
 
         private int selectedSupplierId = 0;
         private bool isEditMode = false;
-        private bool isDashboardMode = false;
-
         private DataTable supplierData = new DataTable();
 
         public SupplierForm()
         {
             InitializeComponent();
 
-            StyleSupplierButtons();
             SetupSupplierGrid();
             SetupSearchFilter();
             SetFieldsReadOnly(true);
@@ -35,73 +30,7 @@ namespace SandriasDeliciousConcept.Purchasing
 
         public void PrepareForDashboard()
         {
-            if (isDashboardMode)
-                return;
-
-            isDashboardMode = true;
-
-            panel1.Visible = false;
-            panel2.Visible = true;
-
-            foreach (Control control in Controls)
-            {
-                if (control == panel1)
-                    continue;
-
-                control.Left -= 230;
-            }
-
-            BackColor = Color.WhiteSmoke;
-
-            PerformLayout();
-        }
-
-        private void StyleSupplierButtons()
-        {
-            Button[] buttons =
-            {
-                btnAdd,
-                btnView,
-                btnEdit,
-                btnSave,
-                btnStatus,
-                btnSearch,
-                btnRefresh
-            };
-
-            foreach (Button btn in buttons)
-            {
-                btn.FlatStyle = FlatStyle.Flat;
-                btn.FlatAppearance.BorderSize = 0;
-
-                btn.Font = new Font(
-                    "Segoe UI",
-                    10F,
-                    FontStyle.Bold);
-
-                btn.ForeColor = Color.White;
-                btn.Cursor = Cursors.Hand;
-                btn.Height = 35;
-                btn.Width = 100;
-                btn.UseVisualStyleBackColor = false;
-            }
-
-            btnAdd.BackColor = Color.SeaGreen;
-            btnView.BackColor = Color.SteelBlue;
-            btnEdit.BackColor = Color.DarkOrange;
-            btnSave.BackColor = Color.RoyalBlue;
-            btnStatus.BackColor = Color.Firebrick;
-            btnSearch.BackColor = Color.DarkSlateGray;
-            btnRefresh.BackColor = Color.DimGray;
-
-            foreach (Button btn in buttons)
-            {
-                btn.FlatAppearance.MouseOverBackColor =
-                    ControlPaint.Dark(btn.BackColor);
-
-                btn.FlatAppearance.MouseDownBackColor =
-                    ControlPaint.DarkDark(btn.BackColor);
-            }
+            // Kept for backward compatibility if called by any caller
         }
 
         private void SetupSearchFilter()
@@ -118,9 +47,7 @@ namespace SandriasDeliciousConcept.Purchasing
                 "Status"
             });
 
-            cmbSearchFilter.DropDownStyle =
-                ComboBoxStyle.DropDownList;
-
+            cmbSearchFilter.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbSearchFilter.SelectedIndex = 0;
         }
 
@@ -139,13 +66,10 @@ namespace SandriasDeliciousConcept.Purchasing
             foreach (DataGridViewColumn column in dgvSuppliers.Columns)
             {
                 column.ReadOnly = true;
-                column.AutoSizeMode =
-                    DataGridViewAutoSizeColumnMode.Fill;
+                column.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             }
 
-            dgvSuppliers.SelectionMode =
-                DataGridViewSelectionMode.FullRowSelect;
-
+            dgvSuppliers.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvSuppliers.MultiSelect = false;
             dgvSuppliers.AllowUserToAddRows = false;
             dgvSuppliers.ReadOnly = true;
@@ -256,11 +180,8 @@ namespace SandriasDeliciousConcept.Purchasing
         private void btnAdd_Click(object sender, EventArgs e)
         {
             ClearFields();
-
             SetFieldsReadOnly(false);
-
             isEditMode = false;
-
             txtSupplierName.Focus();
         }
 
@@ -271,8 +192,7 @@ namespace SandriasDeliciousConcept.Purchasing
 
             try
             {
-                DataTable supplier =
-                    repository.GetById(selectedSupplierId);
+                DataTable supplier = repository.GetById(selectedSupplierId);
 
                 if (supplier.Rows.Count == 0)
                 {
@@ -289,13 +209,11 @@ namespace SandriasDeliciousConcept.Purchasing
                 txtAddress.Text = GetColumnValue(row, "Address");
 
                 SetFieldsReadOnly(true);
-
                 isEditMode = false;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Failed to view supplier:\n" + ex.Message);
+                MessageBox.Show("Failed to view supplier:\n" + ex.Message);
             }
         }
 
@@ -306,8 +224,7 @@ namespace SandriasDeliciousConcept.Purchasing
 
             try
             {
-                DataTable supplier =
-                    repository.GetById(selectedSupplierId);
+                DataTable supplier = repository.GetById(selectedSupplierId);
 
                 if (supplier.Rows.Count == 0)
                 {
@@ -324,15 +241,12 @@ namespace SandriasDeliciousConcept.Purchasing
                 txtAddress.Text = GetColumnValue(row, "Address");
 
                 SetFieldsReadOnly(false);
-
                 isEditMode = true;
-
                 txtSupplierName.Focus();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Failed to edit supplier:\n" + ex.Message);
+                MessageBox.Show("Failed to edit supplier:\n" + ex.Message);
             }
         }
 
@@ -362,8 +276,7 @@ namespace SandriasDeliciousConcept.Purchasing
                         txtEmail.Text.Trim(),
                         txtAddress.Text.Trim());
 
-                    MessageBox.Show(
-                        "Supplier updated successfully!");
+                    MessageBox.Show("Supplier updated successfully!");
                 }
                 else
                 {
@@ -375,8 +288,7 @@ namespace SandriasDeliciousConcept.Purchasing
                         txtAddress.Text.Trim());
 
                     MessageBox.Show(
-                        "Supplier added successfully!\nSupplier ID: " +
-                        newSupplierId);
+                        "Supplier added successfully!\nSupplier ID: " + newSupplierId);
                 }
 
                 ClearFields();
@@ -400,8 +312,7 @@ namespace SandriasDeliciousConcept.Purchasing
 
             try
             {
-                DataTable supplier =
-                    repository.GetById(selectedSupplierId);
+                DataTable supplier = repository.GetById(selectedSupplierId);
 
                 if (supplier.Rows.Count == 0)
                 {
@@ -411,9 +322,7 @@ namespace SandriasDeliciousConcept.Purchasing
 
                 string currentStatus = GetSupplierStatus(supplier.Rows[0]);
 
-                string newStatus = currentStatus.Equals(
-                    "Active",
-                    StringComparison.OrdinalIgnoreCase)
+                string newStatus = currentStatus.Equals("Active", StringComparison.OrdinalIgnoreCase)
                     ? "Inactive"
                     : "Active";
 
@@ -426,12 +335,9 @@ namespace SandriasDeliciousConcept.Purchasing
                 if (result != DialogResult.Yes)
                     return;
 
-                repository.SetStatus(
-                    selectedSupplierId,
-                    newStatus);
+                repository.SetStatus(selectedSupplierId, newStatus);
 
-                MessageBox.Show(
-                    "Supplier status updated successfully!");
+                MessageBox.Show("Supplier status updated successfully!");
 
                 ClearFields();
                 SetFieldsReadOnly(true);
@@ -439,9 +345,7 @@ namespace SandriasDeliciousConcept.Purchasing
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Failed to change supplier status:\n" +
-                    ex.Message);
+                MessageBox.Show("Failed to change supplier status:\n" + ex.Message);
             }
         }
 
@@ -456,7 +360,6 @@ namespace SandriasDeliciousConcept.Purchasing
             }
 
             string filter = cmbSearchFilter.Text;
-
             DataTable filteredData = supplierData.Clone();
 
             foreach (DataRow row in supplierData.Rows)
@@ -495,29 +398,13 @@ namespace SandriasDeliciousConcept.Purchasing
         private void btnRefresh_Click(object sender, EventArgs e)
         {
             txtSearch.Clear();
-
             ClearFields();
             SetFieldsReadOnly(true);
-
             LoadSuppliers();
-
-            MessageBox.Show(
-                "Supplier list refreshed successfully.",
-                "Supplier Management",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
         }
 
         private void cmbSearchFilter_SelectedIndexChanged(object sender, EventArgs e) { }
-        private void btnAdd_Click_1(object sender, EventArgs e) { btnAdd_Click(sender, e); }
         private void txtSearch_TextChanged(object sender, EventArgs e) { }
         private void dgvSuppliers_CellContentClick(object sender, DataGridViewCellEventArgs e) { }
-        private void txtSupplierName_TextChanged(object sender, EventArgs e) { }
-        private void btnSuppliers_Click(object sender, EventArgs e) { }
-        private void btnDashboard_Click(object sender, EventArgs e) { }
-        private void btnPurchaseRequest_Click(object sender, EventArgs e) { }
-        private void btnQuotations_Click(object sender, EventArgs e) { }
-        private void btnPurchaseOrder_Click(object sender, EventArgs e) { }
-        private void btnPurchaseHistory_Click(object sender, EventArgs e) { }
     }
 }

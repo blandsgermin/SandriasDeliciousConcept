@@ -15,15 +15,7 @@ namespace SandriasDeliciousConcept.Purchasing
 
         public void PrepareForDashboard()
         {
-            panel1.Visible = false;
-
-            panel3.Visible = true;
-            panel3.Dock = DockStyle.Top;
-            panel3.Height = 65;
-
-            panel4.Dock = DockStyle.Fill;
-
-            PerformLayout();
+            // Kept for backward compatibility if called by any caller
         }
 
         private void PurchaseHistoryForm_Load(object? sender, EventArgs e)
@@ -45,18 +37,6 @@ namespace SandriasDeliciousConcept.Purchasing
             btnViewDetails.Enabled = hasSelection;
             btnPrintHistory.Enabled = hasSelection;
         }
-
-        // NAVIGATION
-        // Navigation is handled by the main Purchasing Dashboard.
-
-        private void btnDashboard_Click(object? sender, EventArgs e) { }
-        private void btnSuppliers_Click(object? sender, EventArgs e) { }
-        private void btnPurchaseRequest_Click(object? sender, EventArgs e) { }
-        private void btnQuotations_Click(object? sender, EventArgs e) { }
-        private void btnPurchaseOrder_Click(object? sender, EventArgs e) { }
-        private void btnPurchaseHistory_Click(object? sender, EventArgs e) { }
-
-        // ACTIONS
 
         private void btnViewDetails_Click(object? sender, EventArgs e)
         {
