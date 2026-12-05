@@ -1,4 +1,3 @@
-
 using System;
 using System.Windows.Forms;
 using SandriasDeliciousConcept.Contracts;
@@ -14,23 +13,15 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
 
-        try
-        {
-            DatabaseInitializer.EnsureCreated();
-        }
+        try { DatabaseInitializer.EnsureCreated(); }
         catch (Exception ex)
         {
-            MessageBox.Show(
-                "Could not set up the database:\n\n" + ex.Message,
-                "Database Error",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error);
-
+            MessageBox.Show("Could not set up the database:\n\n" + ex.Message,
+                "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
         var bus = new EventBus();
-
         var services = new AppServices
         {
             Bus = bus,
@@ -40,8 +31,14 @@ internal static class Program
             Requisition = new RequisitionService(bus)
         };
 
-        using var menu = new MainMenuForm(services);
+        while (true)
+        {
+            using var login = new LoginForm(services.Users);
+            if (login.ShowDialog() != DialogResult.OK || login.LoggedInUser is null) break;
 
-        Application.Run(menu);
+            using var menu = new MainMenuForm(login.LoggedInUser, services);
+            menu.ShowDialog();
+            if (!menu.LoggedOut) break;
+        }
     }
 }

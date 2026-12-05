@@ -25,6 +25,8 @@ public record StockCheckResult(int ItemId, decimal Requested, decimal AvailableU
     public decimal Shortage => Math.Max(0, Requested - AvailableUnreserved);
 }
 
+public record ShortageDto(int RfId, string RfNumber, int ItemId, string ItemName, string Unit, decimal ShortBy);
+
 public interface IRequisitionService
 {
     int Create(RequisitionDto rf);
@@ -42,6 +44,7 @@ public interface IInventoryService
     IReadOnlyList<StockCheckResult> CheckAvailability(IEnumerable<RequisitionItemDto> items);
     void Reserve(int rfId, IEnumerable<RequisitionItemDto> items);
     void Deduct(int rfId);
+    IReadOnlyList<ShortageDto> GetOpenShortages();
 }
 
 public interface IPurchasingService

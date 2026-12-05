@@ -7,6 +7,10 @@ namespace SandriasDeliciousConcept.Inventory;
 
 public class InventoryService : IInventoryService
 {
+    private readonly IEventBus? _bus;
+
+    public InventoryService(IEventBus? bus = null) => _bus = bus;
+
     private static SqlConnection Open()
     {
         var conn = new SqlConnection(DatabaseInitializer.AppConnection);
@@ -53,6 +57,11 @@ public class InventoryService : IInventoryService
 
     public void Deduct(int rfId) => Deduct(rfId, "System");
 
+    public IReadOnlyList<ShortageDto> GetOpenShortages() =>
+        GetShortages().Rows.Cast<DataRow>().Select(r => new ShortageDto(
+            (int)r["RfId"], (string)r["RfNumber"], (int)r["ItemId"],
+            (string)r["ItemName"], (string)r["Unit"], (decimal)r["ShortQuantity"])).ToList();
+
     // ---------- Used by the Inventory screen and Program.cs ----------
 
     public void Deduct(int rfId, string performedBy) =>
@@ -66,7 +75,34 @@ public class InventoryService : IInventoryService
         return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
     }
 
-    // Returns the shortages. An empty list means the stock is now reserved.
+    // Reserves what is on hand for every item, saves the shortage, and tells the other modules.
+    // Returns the items that are still short. An empty list means the requisition is fully reserved.
+    public IReadOnlyList<StockCheckResult> ReserveAvailable(int rfId, IReadOnlyList<RequisitionItemDto> items)
+    {
+        var shortages = new List<StockCheckResult>();
+        using (var conn = Open())
+        using (var tx = conn.BeginTransaction())
+        {
+            foreach (var (itemId, quantity) in Totals(items))
+            {
+                using var cmd = Proc(conn, "dbo.usp_Inventory_ReservePartial", tx);
+                cmd.Parameters.AddWithValue("@RfId", rfId);
+                cmd.Parameters.AddWithValue("@ItemId", itemId);
+                cmd.Parameters.AddWithValue("@Quantity", quantity);
+                using var reader = cmd.ExecuteReader();
+                if (reader.Read())
+                {
+                    decimal reserved = reader.GetDecimal(0), shortBy = reader.GetDecimal(1);
+                    if (shortBy > 0) shortages.Add(new StockCheckResult(itemId, quantity, reserved));
+                }
+            }
+            tx.Commit();
+        }
+        if (shortages.Count > 0) _bus?.Publish(new ShortageFound(rfId, shortages));
+        return shortages;
+    }
+
+    // Kept for older code: reserves everything or nothing.
     public IReadOnlyList<StockCheckResult> TryReserve(int rfId, IReadOnlyList<RequisitionItemDto> items)
     {
         if (IsReserved(rfId)) return Array.Empty<StockCheckResult>();
@@ -76,8 +112,13 @@ public class InventoryService : IInventoryService
         return shortages;
     }
 
+    public Dictionary<int, string> GetRfStockStatus() =>
+        Query("dbo.usp_Inventory_GetRfStockStatus").Rows.Cast<DataRow>()
+            .ToDictionary(r => (int)r["RfId"], r => (string)r["StockStatus"]);
+
     public DataTable GetStock() => Query("dbo.usp_Inventory_GetStock");
     public DataTable GetMovements() => Query("dbo.usp_Inventory_GetMovements");
+    public DataTable GetShortages() => Query("dbo.usp_Inventory_GetShortages");
 
     public void Receive(int itemId, decimal quantity, string performedBy, string remarks) =>
         Run("dbo.usp_Inventory_Receive", ("@ItemId", itemId), ("@Quantity", quantity),

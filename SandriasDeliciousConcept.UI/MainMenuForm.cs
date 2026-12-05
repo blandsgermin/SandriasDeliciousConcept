@@ -97,7 +97,7 @@ public partial class MainMenuForm : Form
             var user = _user ?? new CurrentUser("test", "Test User", "Owner");
 
             using var form = new InventoryForm(
-                new InventoryService(),
+                new InventoryService(_services.Bus),
                 _services.Requisition,
                 user);
 
