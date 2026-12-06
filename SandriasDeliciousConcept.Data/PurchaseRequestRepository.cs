@@ -252,58 +252,5 @@ namespace SandriasDeliciousConcept.Data
             command.ExecuteNonQuery();
         }
 
-        public DataTable GetApprovedRequisitions()
-        {
-            using var connection = new SqlConnection(_connectionString);
-            using var command = new SqlCommand(@"
-                SELECT
-                    RfId,
-                    RfNumber,
-                    RequestDate,
-                    Requester,
-                    CustomerName,
-                    EventDate,
-                    Venue,
-                    Pax,
-                    Menu,
-                    Purpose,
-                    RequiredDate,
-                    Status,
-                    OrderType
-                FROM dbo.RF
-                WHERE Status = N'Approved'
-                ORDER BY RequestDate DESC;", connection);
-
-            using var adapter = new SqlDataAdapter(command);
-            var table = new DataTable();
-
-            adapter.Fill(table);
-            return table;
-        }
-
-        public DataTable GetRequisitionItems(int rfId)
-        {
-            using var connection = new SqlConnection(_connectionString);
-            using var command = new SqlCommand(@"
-                SELECT
-                    RfItemId,
-                    RfId,
-                    ItemId,
-                    ItemName,
-                    Unit,
-                    Quantity,
-                    Notes
-                FROM dbo.RFItem
-                WHERE RfId = @RfId
-                ORDER BY RfItemId;", connection);
-
-            command.Parameters.Add("@RfId", SqlDbType.Int).Value = rfId;
-
-            using var adapter = new SqlDataAdapter(command);
-            var table = new DataTable();
-
-            adapter.Fill(table);
-            return table;
-        }
     }
 }

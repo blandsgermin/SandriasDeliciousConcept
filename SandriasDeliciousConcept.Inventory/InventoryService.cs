@@ -58,9 +58,12 @@ public class InventoryService : IInventoryService
     public void Deduct(int rfId) => Deduct(rfId, "System");
 
     public IReadOnlyList<ShortageDto> GetOpenShortages() =>
-        GetShortages().Rows.Cast<DataRow>().Select(r => new ShortageDto(
-            (int)r["RfId"], (string)r["RfNumber"], (int)r["ItemId"],
-            (string)r["ItemName"], (string)r["Unit"], (decimal)r["ShortQuantity"])).ToList();
+     Query("dbo.usp_Inventory_GetOpenShortages").Rows.Cast<DataRow>().Select(r => new ShortageDto(
+         (int)r["RfId"], (string)r["RfNumber"], (int)r["ItemId"],
+         (string)r["ItemName"], (string)r["Unit"], (decimal)r["ShortQuantity"])).ToList();
+
+    public void MarkShortagesOrdered(int rfId) =>
+        Run("dbo.usp_Inventory_MarkShortagesOrdered", ("@RfId", rfId));
 
     // ---------- Used by the Inventory screen and Program.cs ----------
 

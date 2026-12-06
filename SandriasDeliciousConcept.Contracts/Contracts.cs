@@ -45,6 +45,7 @@ public interface IInventoryService
     void Reserve(int rfId, IEnumerable<RequisitionItemDto> items);
     void Deduct(int rfId);
     IReadOnlyList<ShortageDto> GetOpenShortages();
+    void MarkShortagesOrdered(int rfId);
 }
 
 public interface IPurchasingService

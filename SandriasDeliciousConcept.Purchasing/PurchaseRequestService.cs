@@ -109,14 +109,5 @@ namespace SandriasDeliciousConcept.Purchasing
             _repository.DeleteItem(requestItemID);
         }
 
-        public DataTable GetApprovedRequisitions()
-        {
-            return _repository.GetApprovedRequisitions();
-        }
-
-        public DataTable GetRequisitionItems(int rfId)
-        {
-            return _repository.GetRequisitionItems(rfId);
-        }
     }
 }

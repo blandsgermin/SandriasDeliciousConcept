@@ -500,155 +500,123 @@ namespace SandriasDeliciousConcept.Purchasing
         {
             try
             {
-                DataTable requisitions = _service.GetApprovedRequisitions();
+                var inventory = PurchasingContext.Inventory;
+                var requisitions = PurchasingContext.Requisition;
 
-                if (requisitions.Rows.Count == 0)
+                if (inventory is null || requisitions is null)
                 {
                     MessageBox.Show(
-                        "There are currently no approved requisitions available for Purchasing.",
-                        "No Approved Requisitions",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
-
+                        "Purchasing is not connected to Inventory. Please open Purchasing from the main menu.",
+                        "Not Connected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
-                string availableNumbers = string.Join(
+                var shortages = inventory.GetOpenShortages();
+
+                if (shortages.Count == 0)
+                {
+                    MessageBox.Show(
+                        "There are no open shortages.\n\n" +
+                        "Inventory must first reserve stock for an approved requisition. " +
+                        "Items that are not available become shortages here.",
+                        "No Shortages", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                var groups = shortages.GroupBy(s => s.RfId).ToList();
+
+                string available = string.Join(
                     Environment.NewLine,
-                    System.Linq.Enumerable.Select(
-                        requisitions.AsEnumerable(),
-                        row => Convert.ToString(row["RfNumber"]) ?? string.Empty));
+                    groups.Select(g => g.First().RfNumber + "   (" + g.Count() + " item(s) short)"));
 
-                string selectedRfNumber = Interaction.InputBox(
-                    "Enter the RF Number you want to load:\n\n" +
-                    availableNumbers,
-                    "Load Approved Requisition",
-                    "");
+                string selected = Interaction.InputBox(
+                    "Enter the RF Number you want to buy the shortage for:\n\n" + available,
+                    "Load Shortages",
+                    groups[0].First().RfNumber);
 
-                if (string.IsNullOrWhiteSpace(selectedRfNumber))
+                if (string.IsNullOrWhiteSpace(selected))
                     return;
 
-                DataRow[] matches = requisitions.Select(
-                    "RfNumber = '" + selectedRfNumber.Trim().Replace("'", "''") + "'");
+                var group = groups.FirstOrDefault(g => string.Equals(
+                    g.First().RfNumber, selected.Trim(), StringComparison.OrdinalIgnoreCase));
 
-                if (matches.Length == 0)
+                if (group is null)
                 {
                     MessageBox.Show(
-                        "The RF Number was not found in the approved requisitions list.",
-                        "Requisition Not Found",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-
+                        "That RF Number has no open shortage.",
+                        "Not Found", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
-                DataRow requisition = matches[0];
+                int rfId = group.Key;
+                var rf = requisitions.GetById(rfId);
 
-                int rfId = Convert.ToInt32(requisition["RfId"]);
-
-                DataTable requisitionItems =
-                    _service.GetRequisitionItems(rfId);
-
-                if (requisitionItems.Rows.Count == 0)
+                if (rf is null)
                 {
                     MessageBox.Show(
-                        "The selected requisition has no items. No Purchase Request was created.",
-                        "No Requisition Items",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-
+                        "The requisition could not be found.",
+                        "Not Found", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
-                string rfNumber = Convert.ToString(requisition["RfNumber"]) ?? "";
-
-                string requestedBy =
-                    Convert.ToString(requisition["Requester"]) ?? "";
-
-                string purpose =
-                    Convert.ToString(requisition["Purpose"]) ?? "";
-
-                DateTime? requiredDate = null;
-
-                if (requisition["RequiredDate"] != DBNull.Value)
-                {
-                    requiredDate = Convert.ToDateTime(
-                        requisition["RequiredDate"]);
-                }
+                string budgetText = rf.ApprovedBudget.HasValue
+                    ? rf.ApprovedBudget.Value.ToString("N2")
+                    : "not set";
 
                 DialogResult confirmation = MessageBox.Show(
-                    "Load this approved requisition into Purchasing?\n\n" +
-                    "RF Number: " + rfNumber + "\n" +
-                    "Requester: " + requestedBy + "\n" +
-                    "Items: " + requisitionItems.Rows.Count + "\n\n" +
-                    "A new Purchase Request will be created with the requisition items.",
-                    "Confirm Requisition",
+                    "Create a Purchase Request for the shortage only?\n\n" +
+                    "RF Number: " + rf.RfNumber + "\n" +
+                    "Requester: " + rf.Requester + "\n" +
+                    "Items short: " + group.Count() + "\n" +
+                    "Approved budget: " + budgetText,
+                    "Confirm Shortage",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question);
 
                 if (confirmation != DialogResult.Yes)
                     return;
 
-                string prNumber =
-                    "PR-" + DateTime.Now.ToString("yyyyMMddHHmmss");
+                string prNumber = "PR-" + DateTime.Now.ToString("yyyyMMddHHmmss");
 
                 int newRequestID = _service.AddPurchaseRequest(
                     prNumber,
-                    rfNumber,
-                    string.IsNullOrWhiteSpace(requestedBy)
-                        ? "Requisition"
-                        : requestedBy,
+                    rf.RfNumber,
+                    string.IsNullOrWhiteSpace(rf.Requester) ? "Requisition" : rf.Requester,
                     DateTime.Now,
-                    requiredDate,
-                    string.IsNullOrWhiteSpace(purpose) ? null : purpose,
-                    null,
+                    rf.RequiredDate,
+                    string.IsNullOrWhiteSpace(rf.Purpose) ? null : rf.Purpose,
+                    rf.ApprovedBudget,
                     rfId);
 
                 if (newRequestID <= 0)
                 {
                     MessageBox.Show(
                         "The Purchase Request could not be created.",
-                        "Creation Failed",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-
+                        "Creation Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
-                foreach (DataRow item in requisitionItems.Rows)
+                foreach (var shortage in group)
                 {
-                    int rfItemId = Convert.ToInt32(item["RfItemId"]);
-
-                    string itemName =
-                        Convert.ToString(item["ItemName"]) ?? "";
-
-                    string unit =
-                        Convert.ToString(item["Unit"]) ?? "";
-
-                    decimal quantity =
-                        Convert.ToDecimal(item["Quantity"]);
-
-                    string? notes = item["Notes"] == DBNull.Value
-                        ? null
-                        : Convert.ToString(item["Notes"]);
-
                     _service.AddPurchaseRequestItem(
                         newRequestID,
                         null,
-                        itemName,
-                        quantity,
-                        unit,
+                        shortage.ItemName,
+                        shortage.ShortBy,
+                        shortage.Unit,
                         null,
-                        notes,
-                        rfItemId);
+                        "Shortage from Inventory",
+                        null);
                 }
 
+                inventory.MarkShortagesOrdered(rfId);
+
                 MessageBox.Show(
-                    "The approved requisition was successfully loaded into Purchasing.\n\n" +
-                    "RF Number: " + rfNumber + "\n" +
+                    "The Purchase Request was created for the shortage.\n\n" +
+                    "RF Number: " + rf.RfNumber + "\n" +
                     "PR Number: " + prNumber + "\n" +
-                    "Items copied: " + requisitionItems.Rows.Count,
-                    "Requisition Loaded",
+                    "Items: " + group.Count(),
+                    "Purchase Request Created",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
@@ -657,8 +625,8 @@ namespace SandriasDeliciousConcept.Purchasing
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Unable to load the requisition.\n\n" + ex.Message,
-                    "Requisition Integration Error",
+                    "Unable to load the shortages.\n\n" + ex.Message,
+                    "Inventory Integration Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -805,6 +773,11 @@ namespace SandriasDeliciousConcept.Purchasing
             }
 
             return string.Empty;
+        }
+
+        private void dgvPurchaseRequests_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
         }
     }
 }

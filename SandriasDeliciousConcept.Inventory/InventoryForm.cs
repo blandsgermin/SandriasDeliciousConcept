@@ -140,7 +140,7 @@ public partial class InventoryForm : Form
         if (!Confirm($"Receive {nudQuantity.Value} of {item.Name}?")) return;
         _inventory.Receive(item.Id, nudQuantity.Value, _user.FullName, txtRemarks.Text.Trim());
         Done();
-        if (_inventory.GetOpenShortages().Count > 0)
+        if (_inventory.GetShortages().Rows.Count > 0)
             MessageBox.Show("Some requisitions are waiting for stock.\nGo to the Requisitions tab and click Reserve stock again.",
                 "Inventory", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }

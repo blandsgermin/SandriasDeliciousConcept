@@ -121,6 +121,8 @@ public partial class MainMenuForm : Form
     {
         try
         {
+            PurchasingContext.Inventory = new InventoryService(_services.Bus);
+            PurchasingContext.Requisition = _services.Requisition;
             using var form = new PurchasingDashboard();
             form.ShowDialog(this);
         }
