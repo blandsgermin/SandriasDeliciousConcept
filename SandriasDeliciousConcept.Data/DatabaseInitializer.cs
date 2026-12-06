@@ -15,7 +15,8 @@ public static class DatabaseInitializer
         DataSource = Server,
         InitialCatalog = database,
         IntegratedSecurity = true,
-        TrustServerCertificate = true
+        TrustServerCertificate = true,
+        ConnectTimeout = 60
     }.ConnectionString;
 
     public static string AppConnection => Build(DatabaseName);
@@ -26,14 +27,19 @@ public static class DatabaseInitializer
         {
             master.Open();
             using var cmd = new SqlCommand(
-                $"IF DB_ID(N'{DatabaseName}') IS NULL CREATE DATABASE [{DatabaseName}];", master);
+                $"IF DB_ID(N'{DatabaseName}') IS NULL CREATE DATABASE [{DatabaseName}];", master)
+            { CommandTimeout = 120 };
             cmd.ExecuteNonQuery();
         }
 
         var asm = typeof(DatabaseInitializer).Assembly;
         var scripts = asm.GetManifestResourceNames()
-            .Where(n => n.EndsWith(".sql", StringComparison.OrdinalIgnoreCase))
-            .OrderBy(n => n, StringComparer.OrdinalIgnoreCase);
+        .Where(n => n.EndsWith(".sql", StringComparison.OrdinalIgnoreCase))
+        .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+        .ToList();
+
+        if (scripts.Count == 0)
+            throw new InvalidOperationException("No SQL scripts are embedded in the Data project. Check Scripts\\*.sql in Data.csproj.");
 
         using var conn = new SqlConnection(AppConnection);
         conn.Open();
@@ -48,8 +54,17 @@ public static class DatabaseInitializer
                          RegexOptions.Multiline | RegexOptions.IgnoreCase))
             {
                 if (string.IsNullOrWhiteSpace(batch)) continue;
-                using var cmd = new SqlCommand(batch, conn);
-                cmd.ExecuteNonQuery();
+                try
+                {
+                    using var cmd = new SqlCommand(batch, conn) { CommandTimeout = 120 };
+                    cmd.ExecuteNonQuery();
+                }
+                catch (SqlException ex)
+                {
+                    int i = name.IndexOf(".Scripts.", StringComparison.Ordinal);
+                    var shortName = i >= 0 ? name[(i + 9)..] : name;
+                    throw new InvalidOperationException($"Script '{shortName}' failed:\n{ex.Message}", ex);
+                }
             }
         }
     }

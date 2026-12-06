@@ -13,5 +13,9 @@
 	<ItemGroup>
 		<ProjectReference Include="..\SandriasDeliciousConcept.Contracts\SandriasDeliciousConcept.Contracts.csproj" />
 	</ItemGroup>
+	
+	<ItemGroup>
+		<EmbeddedResource Include="Scripts\*.sql" />
+	</ItemGroup>
 
 </Project>
