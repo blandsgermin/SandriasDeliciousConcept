@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Data;
 using System.Windows.Forms;
 
@@ -16,8 +17,8 @@ namespace SandriasDeliciousConcept.Delivery
             _deliveryService = new DeliveryService();
 
             txtSearch.TextChanged += txtSearch_TextChanged;
-            btnRefresh.Click += btnRefresh_Click;
 
+            // btnRefresh.Click is already connected in the Designer.
             LoadPersonnel();
         }
 
@@ -25,9 +26,12 @@ namespace SandriasDeliciousConcept.Delivery
         {
             try
             {
-                _personnelTable = _deliveryService.GetDeliveryPersonnel();
+                DataTable personnelTable =
+                    _deliveryService.GetDeliveryPersonnel();
 
-                DisplayPersonnel(_personnelTable);
+                _personnelTable = personnelTable;
+
+                DisplayPersonnel(personnelTable);
             }
             catch (Exception ex)
             {
@@ -50,22 +54,35 @@ namespace SandriasDeliciousConcept.Delivery
 
             foreach (DataRow row in source.Rows)
             {
-                string userId = Convert.ToString(row["UserId"]) ?? string.Empty;
-                string fullName = Convert.ToString(row["FullName"]) ?? string.Empty;
-                string username = Convert.ToString(row["Username"]) ?? string.Empty;
-                string role = Convert.ToString(row["Role"]) ?? string.Empty;
+                string userId =
+                    Convert.ToString(row["UserId"]) ?? string.Empty;
+
+                string fullName =
+                    Convert.ToString(row["FullName"]) ?? string.Empty;
+
+                string username =
+                    Convert.ToString(row["Username"]) ?? string.Empty;
+
+                string role =
+                    Convert.ToString(row["Role"]) ?? string.Empty;
 
                 bool matches =
                     searchText.Length == 0 ||
-                    userId.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
-                    fullName.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
-                    username.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
-                    role.Contains(searchText, StringComparison.OrdinalIgnoreCase);
+                    userId.Contains(
+                        searchText,
+                        StringComparison.OrdinalIgnoreCase) ||
+                    fullName.Contains(
+                        searchText,
+                        StringComparison.OrdinalIgnoreCase) ||
+                    username.Contains(
+                        searchText,
+                        StringComparison.OrdinalIgnoreCase) ||
+                    role.Contains(
+                        searchText,
+                        StringComparison.OrdinalIgnoreCase);
 
                 if (matches)
-                {
                     filteredTable.ImportRow(row);
-                }
             }
 
             dgvPersonnel.DataSource = filteredTable;
@@ -83,9 +100,9 @@ namespace SandriasDeliciousConcept.Delivery
             if (dgvPersonnel.Columns.Count == 0)
                 return;
 
-            dgvPersonnel.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvPersonnel.AutoSizeColumnsMode =
+                DataGridViewAutoSizeColumnsMode.Fill;
 
-            // Hide any extra columns that shouldn't appear in the personnel table
             foreach (DataGridViewColumn col in dgvPersonnel.Columns)
             {
                 if (col.Name != "UserId" &&
@@ -103,12 +120,21 @@ namespace SandriasDeliciousConcept.Delivery
             SetColumn("Role", "ROLE", 3, 25f);
         }
 
-        private void SetColumn(string columnName, string headerText, int displayIndex, float fillWeight)
+        private void SetColumn(
+            string columnName,
+            string headerText,
+            int displayIndex,
+            float fillWeight)
         {
             if (!dgvPersonnel.Columns.Contains(columnName))
                 return;
 
-            DataGridViewColumn col = dgvPersonnel.Columns[columnName];
+            DataGridViewColumn? col =
+                dgvPersonnel.Columns[columnName];
+
+            if (col == null)
+                return;
+
             col.Visible = true;
             col.HeaderText = headerText;
             col.DisplayIndex = displayIndex;
@@ -120,9 +146,7 @@ namespace SandriasDeliciousConcept.Delivery
         private void txtSearch_TextChanged(object? sender, EventArgs e)
         {
             if (_personnelTable != null)
-            {
                 DisplayPersonnel(_personnelTable);
-            }
         }
 
         private void btnRefresh_Click(object? sender, EventArgs e)

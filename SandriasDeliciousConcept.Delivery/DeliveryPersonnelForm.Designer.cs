@@ -1,4 +1,7 @@
-﻿using System.Drawing;
+﻿
+#nullable enable
+
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace SandriasDeliciousConcept.Delivery
@@ -95,14 +98,16 @@ namespace SandriasDeliciousConcept.Delivery
             // 
             dgvPersonnel.AllowUserToAddRows = false;
             dgvPersonnel.AllowUserToDeleteRows = false;
-            dgvPersonnel.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvPersonnel.AutoSizeColumnsMode =
+                DataGridViewAutoSizeColumnsMode.Fill;
             dgvPersonnel.Dock = DockStyle.Fill;
             dgvPersonnel.Location = new Point(0, 46);
             dgvPersonnel.MultiSelect = false;
             dgvPersonnel.Name = "dgvPersonnel";
             dgvPersonnel.ReadOnly = true;
             dgvPersonnel.RowHeadersVisible = false;
-            dgvPersonnel.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvPersonnel.SelectionMode =
+                DataGridViewSelectionMode.FullRowSelect;
             dgvPersonnel.Size = new Size(1000, 554);
             dgvPersonnel.TabIndex = 1;
 
