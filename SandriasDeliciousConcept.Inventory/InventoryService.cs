@@ -58,9 +58,9 @@ public class InventoryService : IInventoryService
     public void Deduct(int rfId) => Deduct(rfId, "System");
 
     public IReadOnlyList<ShortageDto> GetOpenShortages() =>
-     Query("dbo.usp_Inventory_GetOpenShortages").Rows.Cast<DataRow>().Select(r => new ShortageDto(
-         (int)r["RfId"], (string)r["RfNumber"], (int)r["ItemId"],
-         (string)r["ItemName"], (string)r["Unit"], (decimal)r["ShortQuantity"])).ToList();
+        Query("dbo.usp_Inventory_GetOpenShortages").Rows.Cast<DataRow>().Select(r => new ShortageDto(
+            (int)r["RfId"], (string)r["RfNumber"], (int)r["ItemId"],
+            (string)r["ItemName"], (string)r["Unit"], (decimal)r["ShortQuantity"])).ToList();
 
     public void MarkShortagesOrdered(int rfId) =>
         Run("dbo.usp_Inventory_MarkShortagesOrdered", ("@RfId", rfId));
@@ -133,6 +133,70 @@ public class InventoryService : IInventoryService
 
     public void SetReorderLevel(int itemId, decimal level) =>
         Run("dbo.usp_Inventory_SetReorderLevel", ("@ItemId", itemId), ("@ReorderLevel", level));
+
+    public int AddItem(string itemName, string unit, decimal initialStock, decimal reorderLevel, string performedBy)
+    {
+        if (string.IsNullOrWhiteSpace(itemName))
+            throw new ArgumentException("Item name is required.");
+        if (string.IsNullOrWhiteSpace(unit))
+            throw new ArgumentException("Unit of measurement is required.");
+        if (initialStock < 0 || reorderLevel < 0)
+            throw new ArgumentException("Quantities cannot be negative.");
+
+        using var conn = Open();
+        using var tx = conn.BeginTransaction();
+
+        using (var checkCmd = new SqlCommand(
+            "SELECT COUNT(1) FROM dbo.Items WHERE LOWER(LTRIM(RTRIM(ItemName))) = LOWER(LTRIM(RTRIM(@ItemName)))", conn, tx))
+        {
+            checkCmd.Parameters.AddWithValue("@ItemName", itemName.Trim());
+            if (Convert.ToInt32(checkCmd.ExecuteScalar()) > 0)
+                throw new InvalidOperationException($"An item named '{itemName.Trim()}' already exists.");
+        }
+
+        int newItemId;
+        using (var insertCmd = new SqlCommand(@"
+            IF COL_LENGTH('dbo.Items', 'OnHand') IS NOT NULL
+            BEGIN
+                INSERT INTO dbo.Items (ItemName, Unit, OnHand, ReorderLevel)
+                OUTPUT INSERTED.ItemId
+                VALUES (@ItemName, @Unit, 0, @ReorderLevel);
+            END
+            ELSE
+            BEGIN
+                INSERT INTO dbo.Items (ItemName, Unit)
+                OUTPUT INSERTED.ItemId
+                VALUES (@ItemName, @Unit);
+            END", conn, tx))
+        {
+            insertCmd.Parameters.AddWithValue("@ItemName", itemName.Trim());
+            insertCmd.Parameters.AddWithValue("@Unit", unit.Trim());
+            insertCmd.Parameters.AddWithValue("@ReorderLevel", reorderLevel);
+            newItemId = Convert.ToInt32(insertCmd.ExecuteScalar());
+        }
+
+        using (var stockCmd = new SqlCommand(@"
+            IF OBJECT_ID('dbo.InventoryStock', 'U') IS NOT NULL
+            AND NOT EXISTS (SELECT 1 FROM dbo.InventoryStock WHERE ItemId = @ItemId)
+            BEGIN
+                INSERT INTO dbo.InventoryStock (ItemId, OnHand, Reserved, ReorderLevel)
+                VALUES (@ItemId, 0, 0, @ReorderLevel);
+            END", conn, tx))
+        {
+            stockCmd.Parameters.AddWithValue("@ItemId", newItemId);
+            stockCmd.Parameters.AddWithValue("@ReorderLevel", reorderLevel);
+            stockCmd.ExecuteNonQuery();
+        }
+
+        tx.Commit();
+
+        if (initialStock > 0)
+        {
+            Receive(newItemId, initialStock, performedBy, "Initial stock on item creation");
+        }
+
+        return newItemId;
+    }
 
     private static DataTable Query(string proc)
     {

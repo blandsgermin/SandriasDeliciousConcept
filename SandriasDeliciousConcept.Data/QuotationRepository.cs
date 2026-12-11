@@ -12,6 +12,7 @@ namespace SandriasDeliciousConcept.Data
 
         public int Add(
             string quotationNumber,
+            int purchaseRequestId,
             int supplierId,
             DateTime quotationDate,
             DateTime? validUntil,
@@ -25,6 +26,9 @@ namespace SandriasDeliciousConcept.Data
 
             command.Parameters.Add("@QuotationNumber", SqlDbType.NVarChar, 50)
                 .Value = quotationNumber;
+
+            command.Parameters.Add("@PurchaseRequestID", SqlDbType.Int)
+                .Value = purchaseRequestId;
 
             command.Parameters.Add("@SupplierID", SqlDbType.Int)
                 .Value = supplierId;
@@ -59,10 +63,9 @@ namespace SandriasDeliciousConcept.Data
 
         public int AddItem(
             int quotationId,
-            int itemId,
-            decimal quantity,
-            decimal unitPrice,
-            string? remarks)
+            int requestItemId,
+            decimal quantityOffered,
+            decimal unitPrice)
         {
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(
@@ -73,23 +76,20 @@ namespace SandriasDeliciousConcept.Data
             command.Parameters.Add("@QuotationID", SqlDbType.Int)
                 .Value = quotationId;
 
-            command.Parameters.Add("@ItemID", SqlDbType.Int)
-                .Value = itemId;
+            command.Parameters.Add("@RequestItemID", SqlDbType.Int)
+                .Value = requestItemId;
 
             var quantityParameter =
-                command.Parameters.Add("@Quantity", SqlDbType.Decimal);
-            quantityParameter.Precision = 10;
+                command.Parameters.Add("@QuantityOffered", SqlDbType.Decimal);
+            quantityParameter.Precision = 12;
             quantityParameter.Scale = 2;
-            quantityParameter.Value = quantity;
+            quantityParameter.Value = quantityOffered;
 
             var priceParameter =
                 command.Parameters.Add("@UnitPrice", SqlDbType.Decimal);
             priceParameter.Precision = 12;
             priceParameter.Scale = 2;
             priceParameter.Value = unitPrice;
-
-            command.Parameters.Add("@Remarks", SqlDbType.NVarChar, 300)
-                .Value = (object?)remarks ?? DBNull.Value;
 
             connection.Open();
             return Convert.ToInt32(command.ExecuteScalar());

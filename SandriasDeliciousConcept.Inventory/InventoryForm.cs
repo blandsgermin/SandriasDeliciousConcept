@@ -46,6 +46,7 @@ public partial class InventoryForm : Form
         Headers(dgvHistory, ("MovementDate", "Date"), ("ItemName", "Item"), ("MovementType", "Type"),
             ("RfNumber", "RF"), ("PerformedBy", "Done by"));
 
+    private void btnAddItem_Click(object? sender, EventArgs e) => Try(AddNewItem);
     private void btnReceive_Click(object? sender, EventArgs e) => Try(Receive);
     private void btnAdjust_Click(object? sender, EventArgs e) => Try(Adjust);
     private void btnReorder_Click(object? sender, EventArgs e) => Try(SetReorderLevel);
@@ -124,6 +125,105 @@ public partial class InventoryForm : Form
     }
 
     // ---------- Stock actions ----------
+
+    private void AddNewItem()
+    {
+        using var dlg = new Form
+        {
+            Text = "Add New Inventory Item",
+            Size = new Size(380, 275),
+            StartPosition = FormStartPosition.CenterParent,
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            MaximizeBox = false,
+            MinimizeBox = false,
+            BackColor = Color.White,
+            Font = new Font("Segoe UI", 9.5F)
+        };
+
+        var lblName = new Label { Text = "Item Name:", Location = new Point(20, 22), AutoSize = true };
+        var txtName = new TextBox { Location = new Point(140, 19), Size = new Size(205, 27), PlaceholderText = "e.g., Cooking Oil" };
+
+        var lblUnit = new Label { Text = "Unit:", Location = new Point(20, 62), AutoSize = true };
+        var txtUnit = new TextBox { Location = new Point(140, 59), Size = new Size(205, 27), PlaceholderText = "e.g., kg, pcs, liters, packs" };
+
+        var lblInit = new Label { Text = "Initial Stock:", Location = new Point(20, 102), AutoSize = true };
+        var nudInit = new NumericUpDown { Location = new Point(140, 99), Size = new Size(120, 27), DecimalPlaces = 2, Maximum = 100000 };
+
+        var lblReorder = new Label { Text = "Reorder Level:", Location = new Point(20, 142), AutoSize = true };
+        var nudReorder = new NumericUpDown { Location = new Point(140, 139), Size = new Size(120, 27), DecimalPlaces = 2, Maximum = 100000 };
+
+        var btnSave = new Button
+        {
+            Text = "Save Item",
+            Location = new Point(165, 188),
+            Size = new Size(90, 34),
+            BackColor = Color.FromArgb(17, 24, 39),
+            ForeColor = Color.White,
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand
+        };
+        btnSave.FlatAppearance.BorderSize = 0;
+
+        var btnCancel = new Button
+        {
+            Text = "Cancel",
+            Location = new Point(263, 188),
+            Size = new Size(82, 34),
+            FlatStyle = FlatStyle.Flat,
+            DialogResult = DialogResult.Cancel,
+            Cursor = Cursors.Hand
+        };
+
+        btnSave.Click += (_, _) =>
+        {
+            if (string.IsNullOrWhiteSpace(txtName.Text))
+            {
+                Warn("Please enter an item name.");
+                txtName.Focus();
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(txtUnit.Text))
+            {
+                Warn("Please enter a unit of measurement.");
+                txtUnit.Focus();
+                return;
+            }
+            dlg.DialogResult = DialogResult.OK;
+            dlg.Close();
+        };
+
+        dlg.Controls.AddRange(new Control[]
+        {
+            lblName, txtName, lblUnit, txtUnit,
+            lblInit, nudInit, lblReorder, nudReorder,
+            btnSave, btnCancel
+        });
+        dlg.AcceptButton = btnSave;
+        dlg.CancelButton = btnCancel;
+
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+
+        int newId = _inventory.AddItem(
+            txtName.Text,
+            txtUnit.Text,
+            nudInit.Value,
+            nudReorder.Value,
+            _user.FullName);
+
+        LoadAll();
+
+        foreach (DataGridViewRow row in dgvStock.Rows)
+        {
+            if (row.Cells["ItemId"].Value is int id && id == newId)
+            {
+                dgvStock.CurrentCell = row.Cells["ItemName"];
+                break;
+            }
+        }
+
+        MessageBox.Show($"'{txtName.Text.Trim()}' has been added to inventory.", "Inventory",
+            MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
 
     private (int Id, string Name)? SelectedItem()
     {
@@ -216,8 +316,6 @@ public partial class InventoryForm : Form
         _requisitions.SetStatus(id, RequisitionStatus.Fulfilled);
         LoadAll();
     }
-
-    // ---------- Messages ----------
 
     private void Try(Action action)
     {

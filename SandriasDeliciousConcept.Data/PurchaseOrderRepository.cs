@@ -12,10 +12,11 @@ namespace SandriasDeliciousConcept.Data
 
         public int Add(
             string poNumber,
+            int purchaseRequestId,
             int supplierId,
-            DateTime orderDate,
-            DateTime? expectedDeliveryDate,
-            string? remarks)
+            int? quotationId,
+            DateTime poDate,
+            DateTime? expectedDeliveryDate)
         {
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(
@@ -26,17 +27,20 @@ namespace SandriasDeliciousConcept.Data
             command.Parameters.Add("@PONumber", SqlDbType.NVarChar, 50)
                 .Value = poNumber;
 
+            command.Parameters.Add("@PurchaseRequestID", SqlDbType.Int)
+                .Value = purchaseRequestId;
+
             command.Parameters.Add("@SupplierID", SqlDbType.Int)
                 .Value = supplierId;
 
-            command.Parameters.Add("@OrderDate", SqlDbType.Date)
-                .Value = orderDate.Date;
+            command.Parameters.Add("@QuotationID", SqlDbType.Int)
+                .Value = (object?)quotationId ?? DBNull.Value;
+
+            command.Parameters.Add("@PODate", SqlDbType.Date)
+                .Value = poDate.Date;
 
             command.Parameters.Add("@ExpectedDeliveryDate", SqlDbType.Date)
                 .Value = (object?)expectedDeliveryDate?.Date ?? DBNull.Value;
-
-            command.Parameters.Add("@Remarks", SqlDbType.NVarChar, 300)
-                .Value = (object?)remarks ?? DBNull.Value;
 
             connection.Open();
             return Convert.ToInt32(command.ExecuteScalar());
@@ -59,10 +63,9 @@ namespace SandriasDeliciousConcept.Data
 
         public int AddItem(
             int purchaseOrderId,
-            int itemId,
-            decimal quantity,
-            decimal unitPrice,
-            string? remarks)
+            int requestItemId,
+            decimal quantityOrdered,
+            decimal unitPrice)
         {
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(
@@ -73,23 +76,20 @@ namespace SandriasDeliciousConcept.Data
             command.Parameters.Add("@PurchaseOrderID", SqlDbType.Int)
                 .Value = purchaseOrderId;
 
-            command.Parameters.Add("@ItemID", SqlDbType.Int)
-                .Value = itemId;
+            command.Parameters.Add("@RequestItemID", SqlDbType.Int)
+                .Value = requestItemId;
 
             var quantityParameter =
-                command.Parameters.Add("@Quantity", SqlDbType.Decimal);
-            quantityParameter.Precision = 10;
+                command.Parameters.Add("@QuantityOrdered", SqlDbType.Decimal);
+            quantityParameter.Precision = 12;
             quantityParameter.Scale = 2;
-            quantityParameter.Value = quantity;
+            quantityParameter.Value = quantityOrdered;
 
             var priceParameter =
                 command.Parameters.Add("@UnitPrice", SqlDbType.Decimal);
             priceParameter.Precision = 12;
             priceParameter.Scale = 2;
             priceParameter.Value = unitPrice;
-
-            command.Parameters.Add("@Remarks", SqlDbType.NVarChar, 300)
-                .Value = (object?)remarks ?? DBNull.Value;
 
             connection.Open();
             return Convert.ToInt32(command.ExecuteScalar());
