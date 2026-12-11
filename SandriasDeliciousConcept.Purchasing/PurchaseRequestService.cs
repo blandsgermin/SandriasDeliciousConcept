@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using Microsoft.Data.SqlClient;
 using SandriasDeliciousConcept.Data;
 
 namespace SandriasDeliciousConcept.Purchasing
@@ -21,9 +22,10 @@ namespace SandriasDeliciousConcept.Purchasing
             DateTime? requiredDate,
             string? purpose,
             decimal? estimatedBudget,
-            int? rfId = null)
+            int? rfId = null,
+            string? remarks = null)
         {
-            return _repository.Add(
+            int id = _repository.Add(
                 prNumber,
                 requisitionReference,
                 requestedBy,
@@ -32,6 +34,13 @@ namespace SandriasDeliciousConcept.Purchasing
                 purpose,
                 estimatedBudget,
                 rfId);
+
+            if (id > 0 && !string.IsNullOrWhiteSpace(remarks))
+            {
+                UpdatePurchaseRequestRemarks(id, remarks);
+            }
+
+            return id;
         }
 
         public DataTable GetAllPurchaseRequests()
@@ -55,7 +64,8 @@ namespace SandriasDeliciousConcept.Purchasing
             string requestedBy,
             DateTime? requiredDate,
             string? purpose,
-            decimal? estimatedBudget)
+            decimal? estimatedBudget,
+            string? remarks = null)
         {
             _repository.Update(
                 purchaseRequestID,
@@ -64,6 +74,69 @@ namespace SandriasDeliciousConcept.Purchasing
                 requiredDate,
                 purpose,
                 estimatedBudget);
+
+            if (remarks != null)
+            {
+                UpdatePurchaseRequestRemarks(purchaseRequestID, remarks);
+            }
+        }
+
+        public void UpdatePurchaseRequestRemarks(int purchaseRequestID, string? remarks)
+        {
+            using var conn = new SqlConnection(DatabaseInitializer.AppConnection);
+            conn.Open();
+
+            using (var ensureCol = new SqlCommand(@"
+                IF OBJECT_ID('dbo.PurchaseRequests', 'U') IS NOT NULL
+                AND COL_LENGTH('dbo.PurchaseRequests', 'Remarks') IS NULL
+                BEGIN
+                    ALTER TABLE dbo.PurchaseRequests ADD Remarks NVARCHAR(500) NULL;
+                END", conn))
+            {
+                ensureCol.ExecuteNonQuery();
+            }
+
+            using var cmd = new SqlCommand(
+                "UPDATE dbo.PurchaseRequests SET Remarks = @Remarks WHERE PurchaseRequestID = @Id",
+                conn);
+            cmd.Parameters.AddWithValue("@Id", purchaseRequestID);
+            cmd.Parameters.AddWithValue("@Remarks",
+                string.IsNullOrWhiteSpace(remarks) ? DBNull.Value : remarks.Trim());
+            cmd.ExecuteNonQuery();
+        }
+
+        public string GetPurchaseRequestRemarks(int purchaseRequestID)
+        {
+            using var conn = new SqlConnection(DatabaseInitializer.AppConnection);
+            conn.Open();
+
+            using var cmd = new SqlCommand(@"
+                IF OBJECT_ID('dbo.PurchaseRequests', 'U') IS NOT NULL
+                AND COL_LENGTH('dbo.PurchaseRequests', 'Remarks') IS NOT NULL
+                    SELECT ISNULL(Remarks, '') FROM dbo.PurchaseRequests WHERE PurchaseRequestID = @Id;
+                ELSE
+                    SELECT '';", conn);
+            cmd.Parameters.AddWithValue("@Id", purchaseRequestID);
+            return Convert.ToString(cmd.ExecuteScalar()) ?? string.Empty;
+        }
+
+        public void UpdatePurchaseRequestItemRemarks(int requestItemID, string? remarks)
+        {
+            using var conn = new SqlConnection(DatabaseInitializer.AppConnection);
+            conn.Open();
+
+            using var cmd = new SqlCommand(@"
+                IF OBJECT_ID('dbo.PurchaseRequestItems', 'U') IS NOT NULL
+                AND COL_LENGTH('dbo.PurchaseRequestItems', 'Remarks') IS NOT NULL
+                BEGIN
+                    UPDATE dbo.PurchaseRequestItems
+                    SET Remarks = @Remarks
+                    WHERE RequestItemID = @ItemId;
+                END", conn);
+            cmd.Parameters.AddWithValue("@ItemId", requestItemID);
+            cmd.Parameters.AddWithValue("@Remarks",
+                string.IsNullOrWhiteSpace(remarks) ? DBNull.Value : remarks.Trim());
+            cmd.ExecuteNonQuery();
         }
 
         public void UpdatePurchaseRequestStatus(
@@ -108,6 +181,5 @@ namespace SandriasDeliciousConcept.Purchasing
         {
             _repository.DeleteItem(requestItemID);
         }
-
     }
-} 
+}

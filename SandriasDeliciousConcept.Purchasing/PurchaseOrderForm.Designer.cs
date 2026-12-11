@@ -22,10 +22,10 @@ namespace SandriasDeliciousConcept.Purchasing
         private TextBox txtSearch;
         private Button btnSearch;
         private FlowLayoutPanel pnlRowActions;
-        private Button btnSelectQuotation;
         private Button btnViewDetails;
         private Button btnEditPurchaseOrder;
         private Button btnPrintPurchaseOrder;
+        private Button btnRefresh;
         private Panel pnlToolbarDivider;
         private Panel pnlGridWrapper;
         private DataGridView dgvPurchaseOrders;
@@ -60,10 +60,10 @@ namespace SandriasDeliciousConcept.Purchasing
             txtSearch = new TextBox();
             btnSearch = new Button();
             pnlRowActions = new FlowLayoutPanel();
-            btnSelectQuotation = new Button();
             btnViewDetails = new Button();
             btnEditPurchaseOrder = new Button();
             btnPrintPurchaseOrder = new Button();
+            btnRefresh = new Button();
             pnlToolbarDivider = new Panel();
             pnlGridWrapper = new Panel();
             dgvPurchaseOrders = new DataGridView();
@@ -89,7 +89,7 @@ namespace SandriasDeliciousConcept.Purchasing
             pnlPageHeader.Dock = DockStyle.Top;
             pnlPageHeader.Location = new Point(0, 0);
             pnlPageHeader.Name = "pnlPageHeader";
-            pnlPageHeader.Size = new Size(1200, 76);
+            pnlPageHeader.Size = new Size(1220, 74);
             pnlPageHeader.TabIndex = 0;
 
             // 
@@ -97,7 +97,7 @@ namespace SandriasDeliciousConcept.Purchasing
             // 
             pnlBrandBadge.BackColor = Color.FromArgb(17, 24, 39);
             pnlBrandBadge.Controls.Add(lblBrandInitials);
-            pnlBrandBadge.Location = new Point(24, 18);
+            pnlBrandBadge.Location = new Point(24, 17);
             pnlBrandBadge.Name = "pnlBrandBadge";
             pnlBrandBadge.Size = new Size(40, 40);
             pnlBrandBadge.TabIndex = 0;
@@ -106,21 +106,21 @@ namespace SandriasDeliciousConcept.Purchasing
             // lblBrandInitials
             // 
             lblBrandInitials.Dock = DockStyle.Fill;
-            lblBrandInitials.Font = new Font("Segoe UI", 12.5F, FontStyle.Bold);
+            lblBrandInitials.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             lblBrandInitials.ForeColor = Color.White;
             lblBrandInitials.Location = new Point(0, 0);
             lblBrandInitials.Name = "lblBrandInitials";
             lblBrandInitials.Size = new Size(40, 40);
-            lblBrandInitials.Text = "SC";
+            lblBrandInitials.Text = "PO";
             lblBrandInitials.TextAlign = ContentAlignment.MiddleCenter;
 
             // 
             // lblPageTitle
             // 
             lblPageTitle.AutoSize = true;
-            lblPageTitle.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
+            lblPageTitle.Font = new Font("Segoe UI", 14.5F, FontStyle.Bold);
             lblPageTitle.ForeColor = Color.FromArgb(17, 24, 39);
-            lblPageTitle.Location = new Point(76, 14);
+            lblPageTitle.Location = new Point(76, 13);
             lblPageTitle.Name = "lblPageTitle";
             lblPageTitle.Size = new Size(167, 28);
             lblPageTitle.TabIndex = 1;
@@ -132,27 +132,26 @@ namespace SandriasDeliciousConcept.Purchasing
             lblPageSubtitle.AutoSize = true;
             lblPageSubtitle.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
             lblPageSubtitle.ForeColor = Color.FromArgb(107, 114, 128);
-            lblPageSubtitle.Location = new Point(77, 43);
+            lblPageSubtitle.Location = new Point(77, 42);
             lblPageSubtitle.Name = "lblPageSubtitle";
-            lblPageSubtitle.Size = new Size(292, 15);
+            lblPageSubtitle.Size = new Size(342, 15);
             lblPageSubtitle.TabIndex = 2;
-            lblPageSubtitle.Text = "Issue, review, edit, and print supplier purchase orders.";
+            lblPageSubtitle.Text = "Issue supplier purchase orders from approved purchase requests.";
 
             // 
             // btnNewPurchaseOrder
             // 
             btnNewPurchaseOrder.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnNewPurchaseOrder.BackColor = Color.White;
+            btnNewPurchaseOrder.BackColor = Color.FromArgb(17, 24, 39);
             btnNewPurchaseOrder.Cursor = Cursors.Hand;
-            btnNewPurchaseOrder.FlatAppearance.BorderColor = Color.FromArgb(17, 24, 39);
-            btnNewPurchaseOrder.FlatAppearance.BorderSize = 2;
-            btnNewPurchaseOrder.FlatAppearance.MouseOverBackColor = Color.FromArgb(229, 231, 235);
+            btnNewPurchaseOrder.FlatAppearance.BorderSize = 0;
+            btnNewPurchaseOrder.FlatAppearance.MouseOverBackColor = Color.FromArgb(31, 41, 55);
             btnNewPurchaseOrder.FlatStyle = FlatStyle.Flat;
             btnNewPurchaseOrder.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnNewPurchaseOrder.ForeColor = Color.FromArgb(17, 24, 39);
-            btnNewPurchaseOrder.Location = new Point(1002, 19);
+            btnNewPurchaseOrder.ForeColor = Color.White;
+            btnNewPurchaseOrder.Location = new Point(1018, 19);
             btnNewPurchaseOrder.Name = "btnNewPurchaseOrder";
-            btnNewPurchaseOrder.Size = new Size(174, 38);
+            btnNewPurchaseOrder.Size = new Size(178, 36);
             btnNewPurchaseOrder.TabIndex = 3;
             btnNewPurchaseOrder.Text = "+ New Purchase Order";
             btnNewPurchaseOrder.UseVisualStyleBackColor = false;
@@ -164,10 +163,10 @@ namespace SandriasDeliciousConcept.Purchasing
             pnlMainCanvas.BackColor = Color.FromArgb(243, 244, 246);
             pnlMainCanvas.Controls.Add(pnlTableCard);
             pnlMainCanvas.Dock = DockStyle.Fill;
-            pnlMainCanvas.Location = new Point(0, 76);
+            pnlMainCanvas.Location = new Point(0, 74);
             pnlMainCanvas.Name = "pnlMainCanvas";
-            pnlMainCanvas.Padding = new Padding(24, 20, 24, 24);
-            pnlMainCanvas.Size = new Size(1200, 544);
+            pnlMainCanvas.Padding = new Padding(24, 18, 24, 24);
+            pnlMainCanvas.Size = new Size(1220, 546);
             pnlMainCanvas.TabIndex = 1;
 
             // 
@@ -179,9 +178,9 @@ namespace SandriasDeliciousConcept.Purchasing
             pnlTableCard.Controls.Add(pnlToolbarDivider);
             pnlTableCard.Controls.Add(pnlToolbar);
             pnlTableCard.Dock = DockStyle.Fill;
-            pnlTableCard.Location = new Point(24, 20);
+            pnlTableCard.Location = new Point(24, 18);
             pnlTableCard.Name = "pnlTableCard";
-            pnlTableCard.Size = new Size(1152, 500);
+            pnlTableCard.Size = new Size(1172, 504);
             pnlTableCard.TabIndex = 0;
 
             // 
@@ -195,7 +194,7 @@ namespace SandriasDeliciousConcept.Purchasing
             pnlToolbar.Dock = DockStyle.Top;
             pnlToolbar.Location = new Point(0, 0);
             pnlToolbar.Name = "pnlToolbar";
-            pnlToolbar.Size = new Size(1150, 58);
+            pnlToolbar.Size = new Size(1170, 58);
             pnlToolbar.TabIndex = 0;
 
             // 
@@ -204,7 +203,7 @@ namespace SandriasDeliciousConcept.Purchasing
             label12.AutoSize = true;
             label12.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label12.ForeColor = Color.FromArgb(55, 65, 81);
-            label12.Location = new Point(20, 21);
+            label12.Location = new Point(18, 21);
             label12.Name = "label12";
             label12.Size = new Size(47, 15);
             label12.TabIndex = 0;
@@ -217,10 +216,10 @@ namespace SandriasDeliciousConcept.Purchasing
             txtSearch.BorderStyle = BorderStyle.FixedSingle;
             txtSearch.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
             txtSearch.ForeColor = Color.FromArgb(17, 24, 39);
-            txtSearch.Location = new Point(74, 17);
+            txtSearch.Location = new Point(72, 17);
             txtSearch.Name = "txtSearch";
-            txtSearch.PlaceholderText = "Search purchase orders...";
-            txtSearch.Size = new Size(210, 24);
+            txtSearch.PlaceholderText = "Search PO number, PR, supplier...";
+            txtSearch.Size = new Size(220, 24);
             txtSearch.TabIndex = 1;
             txtSearch.TextChanged += txtSearch_TextChanged;
 
@@ -231,13 +230,13 @@ namespace SandriasDeliciousConcept.Purchasing
             btnSearch.Cursor = Cursors.Hand;
             btnSearch.FlatAppearance.BorderColor = Color.FromArgb(209, 213, 219);
             btnSearch.FlatAppearance.BorderSize = 1;
-            btnSearch.FlatAppearance.MouseOverBackColor = Color.FromArgb(229, 231, 235);
+            btnSearch.FlatAppearance.MouseOverBackColor = Color.FromArgb(243, 244, 246);
             btnSearch.FlatStyle = FlatStyle.Flat;
             btnSearch.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnSearch.ForeColor = Color.FromArgb(17, 24, 39);
-            btnSearch.Location = new Point(292, 13);
+            btnSearch.Location = new Point(300, 13);
             btnSearch.Name = "btnSearch";
-            btnSearch.Size = new Size(80, 32);
+            btnSearch.Size = new Size(76, 32);
             btnSearch.TabIndex = 2;
             btnSearch.Text = "Search";
             btnSearch.UseVisualStyleBackColor = false;
@@ -248,34 +247,15 @@ namespace SandriasDeliciousConcept.Purchasing
             // 
             pnlRowActions.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             pnlRowActions.AutoSize = true;
-            pnlRowActions.Controls.Add(btnSelectQuotation);
             pnlRowActions.Controls.Add(btnViewDetails);
             pnlRowActions.Controls.Add(btnEditPurchaseOrder);
             pnlRowActions.Controls.Add(btnPrintPurchaseOrder);
-            pnlRowActions.Location = new Point(576, 12);
+            pnlRowActions.Controls.Add(btnRefresh);
+            pnlRowActions.Location = new Point(664, 13);
             pnlRowActions.Name = "pnlRowActions";
-            pnlRowActions.Size = new Size(558, 34);
+            pnlRowActions.Size = new Size(490, 32);
             pnlRowActions.TabIndex = 3;
             pnlRowActions.WrapContents = false;
-
-            // 
-            // btnSelectQuotation
-            // 
-            btnSelectQuotation.BackColor = Color.White;
-            btnSelectQuotation.Cursor = Cursors.Hand;
-            btnSelectQuotation.FlatAppearance.BorderColor = Color.FromArgb(209, 213, 219);
-            btnSelectQuotation.FlatAppearance.BorderSize = 1;
-            btnSelectQuotation.FlatAppearance.MouseOverBackColor = Color.FromArgb(229, 231, 235);
-            btnSelectQuotation.FlatStyle = FlatStyle.Flat;
-            btnSelectQuotation.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnSelectQuotation.ForeColor = Color.FromArgb(17, 24, 39);
-            btnSelectQuotation.Margin = new Padding(0, 0, 8, 0);
-            btnSelectQuotation.Name = "btnSelectQuotation";
-            btnSelectQuotation.Size = new Size(126, 34);
-            btnSelectQuotation.TabIndex = 4;
-            btnSelectQuotation.Text = "Select Quotation";
-            btnSelectQuotation.UseVisualStyleBackColor = false;
-            btnSelectQuotation.Click += btnSelectQuotation_Click;
 
             // 
             // btnViewDetails
@@ -284,14 +264,14 @@ namespace SandriasDeliciousConcept.Purchasing
             btnViewDetails.Cursor = Cursors.Hand;
             btnViewDetails.FlatAppearance.BorderColor = Color.FromArgb(209, 213, 219);
             btnViewDetails.FlatAppearance.BorderSize = 1;
-            btnViewDetails.FlatAppearance.MouseOverBackColor = Color.FromArgb(229, 231, 235);
+            btnViewDetails.FlatAppearance.MouseOverBackColor = Color.FromArgb(243, 244, 246);
             btnViewDetails.FlatStyle = FlatStyle.Flat;
             btnViewDetails.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnViewDetails.ForeColor = Color.FromArgb(17, 24, 39);
             btnViewDetails.Margin = new Padding(0, 0, 8, 0);
             btnViewDetails.Name = "btnViewDetails";
-            btnViewDetails.Size = new Size(102, 34);
-            btnViewDetails.TabIndex = 5;
+            btnViewDetails.Size = new Size(102, 32);
+            btnViewDetails.TabIndex = 4;
             btnViewDetails.Text = "View Details";
             btnViewDetails.UseVisualStyleBackColor = false;
             btnViewDetails.Click += btnViewDetails_Click;
@@ -303,15 +283,15 @@ namespace SandriasDeliciousConcept.Purchasing
             btnEditPurchaseOrder.Cursor = Cursors.Hand;
             btnEditPurchaseOrder.FlatAppearance.BorderColor = Color.FromArgb(209, 213, 219);
             btnEditPurchaseOrder.FlatAppearance.BorderSize = 1;
-            btnEditPurchaseOrder.FlatAppearance.MouseOverBackColor = Color.FromArgb(229, 231, 235);
+            btnEditPurchaseOrder.FlatAppearance.MouseOverBackColor = Color.FromArgb(243, 244, 246);
             btnEditPurchaseOrder.FlatStyle = FlatStyle.Flat;
             btnEditPurchaseOrder.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnEditPurchaseOrder.ForeColor = Color.FromArgb(17, 24, 39);
             btnEditPurchaseOrder.Margin = new Padding(0, 0, 8, 0);
             btnEditPurchaseOrder.Name = "btnEditPurchaseOrder";
-            btnEditPurchaseOrder.Size = new Size(148, 34);
-            btnEditPurchaseOrder.TabIndex = 6;
-            btnEditPurchaseOrder.Text = "Edit Purchase Order";
+            btnEditPurchaseOrder.Size = new Size(124, 32);
+            btnEditPurchaseOrder.TabIndex = 5;
+            btnEditPurchaseOrder.Text = "Update Status";
             btnEditPurchaseOrder.UseVisualStyleBackColor = false;
             btnEditPurchaseOrder.Click += btnEditPurchaseOrder_Click;
 
@@ -322,17 +302,36 @@ namespace SandriasDeliciousConcept.Purchasing
             btnPrintPurchaseOrder.Cursor = Cursors.Hand;
             btnPrintPurchaseOrder.FlatAppearance.BorderColor = Color.FromArgb(209, 213, 219);
             btnPrintPurchaseOrder.FlatAppearance.BorderSize = 1;
-            btnPrintPurchaseOrder.FlatAppearance.MouseOverBackColor = Color.FromArgb(229, 231, 235);
+            btnPrintPurchaseOrder.FlatAppearance.MouseOverBackColor = Color.FromArgb(243, 244, 246);
             btnPrintPurchaseOrder.FlatStyle = FlatStyle.Flat;
             btnPrintPurchaseOrder.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnPrintPurchaseOrder.ForeColor = Color.FromArgb(17, 24, 39);
-            btnPrintPurchaseOrder.Margin = new Padding(0);
+            btnPrintPurchaseOrder.Margin = new Padding(0, 0, 8, 0);
             btnPrintPurchaseOrder.Name = "btnPrintPurchaseOrder";
-            btnPrintPurchaseOrder.Size = new Size(158, 34);
-            btnPrintPurchaseOrder.TabIndex = 7;
+            btnPrintPurchaseOrder.Size = new Size(146, 32);
+            btnPrintPurchaseOrder.TabIndex = 6;
             btnPrintPurchaseOrder.Text = "Print Purchase Order";
             btnPrintPurchaseOrder.UseVisualStyleBackColor = false;
             btnPrintPurchaseOrder.Click += btnPrintPurchaseOrder_Click;
+
+            // 
+            // btnRefresh
+            // 
+            btnRefresh.BackColor = Color.White;
+            btnRefresh.Cursor = Cursors.Hand;
+            btnRefresh.FlatAppearance.BorderColor = Color.FromArgb(209, 213, 219);
+            btnRefresh.FlatAppearance.BorderSize = 1;
+            btnRefresh.FlatAppearance.MouseOverBackColor = Color.FromArgb(243, 244, 246);
+            btnRefresh.FlatStyle = FlatStyle.Flat;
+            btnRefresh.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnRefresh.ForeColor = Color.FromArgb(17, 24, 39);
+            btnRefresh.Margin = new Padding(0);
+            btnRefresh.Name = "btnRefresh";
+            btnRefresh.Size = new Size(76, 32);
+            btnRefresh.TabIndex = 7;
+            btnRefresh.Text = "Refresh";
+            btnRefresh.UseVisualStyleBackColor = false;
+            btnRefresh.Click += btnRefresh_Click;
 
             // 
             // pnlToolbarDivider
@@ -341,7 +340,7 @@ namespace SandriasDeliciousConcept.Purchasing
             pnlToolbarDivider.Dock = DockStyle.Top;
             pnlToolbarDivider.Location = new Point(0, 58);
             pnlToolbarDivider.Name = "pnlToolbarDivider";
-            pnlToolbarDivider.Size = new Size(1150, 1);
+            pnlToolbarDivider.Size = new Size(1170, 1);
             pnlToolbarDivider.TabIndex = 1;
 
             // 
@@ -353,7 +352,7 @@ namespace SandriasDeliciousConcept.Purchasing
             pnlGridWrapper.Location = new Point(0, 59);
             pnlGridWrapper.Name = "pnlGridWrapper";
             pnlGridWrapper.Padding = new Padding(16, 12, 16, 16);
-            pnlGridWrapper.Size = new Size(1150, 439);
+            pnlGridWrapper.Size = new Size(1170, 443);
             pnlGridWrapper.TabIndex = 2;
 
             // 
@@ -383,8 +382,8 @@ namespace SandriasDeliciousConcept.Purchasing
             defaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
             defaultCellStyle.ForeColor = Color.FromArgb(17, 24, 39);
             defaultCellStyle.Padding = new Padding(10, 0, 10, 0);
-            defaultCellStyle.SelectionBackColor = Color.FromArgb(17, 24, 39);
-            defaultCellStyle.SelectionForeColor = Color.White;
+            defaultCellStyle.SelectionBackColor = Color.FromArgb(243, 244, 246);
+            defaultCellStyle.SelectionForeColor = Color.FromArgb(17, 24, 39);
             defaultCellStyle.WrapMode = DataGridViewTriState.False;
             dgvPurchaseOrders.DefaultCellStyle = defaultCellStyle;
             alternatingCellStyle.BackColor = Color.FromArgb(252, 252, 253);
@@ -399,7 +398,7 @@ namespace SandriasDeliciousConcept.Purchasing
             dgvPurchaseOrders.RowHeadersVisible = false;
             dgvPurchaseOrders.RowTemplate.Height = 38;
             dgvPurchaseOrders.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvPurchaseOrders.Size = new Size(1118, 411);
+            dgvPurchaseOrders.Size = new Size(1138, 415);
             dgvPurchaseOrders.TabIndex = 1;
 
             // 
@@ -408,10 +407,10 @@ namespace SandriasDeliciousConcept.Purchasing
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 244, 246);
-            ClientSize = new Size(1200, 620);
+            ClientSize = new Size(1220, 620);
             Controls.Add(pnlMainCanvas);
             Controls.Add(pnlPageHeader);
-            MinimumSize = new Size(1020, 500);
+            MinimumSize = new Size(1060, 500);
             Name = "PurchaseOrderForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Sandria's Commissary — Purchase Orders";

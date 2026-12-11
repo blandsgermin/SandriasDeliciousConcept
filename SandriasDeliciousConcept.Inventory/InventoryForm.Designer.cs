@@ -315,7 +315,7 @@ namespace SandriasDeliciousConcept.Inventory
             chkLowOnly.Location = new Point(198, 25);
             chkLowOnly.Margin = new Padding(3, 4, 3, 4);
             chkLowOnly.Name = "chkLowOnly";
-            chkLowOnly.Size = new Size(118, 24);
+            chkLowOnly.Size = new Size(128, 24);
             chkLowOnly.TabIndex = 1;
             chkLowOnly.Text = "Low stock only";
             chkLowOnly.UseVisualStyleBackColor = true;
@@ -380,7 +380,7 @@ namespace SandriasDeliciousConcept.Inventory
             // 
             // btnAddItem
             // 
-            btnAddItem.BackColor = Color.Teal;
+            btnAddItem.BackColor = Color.Black;
             btnAddItem.Cursor = Cursors.Hand;
             btnAddItem.FlatAppearance.BorderSize = 0;
             btnAddItem.FlatAppearance.MouseOverBackColor = Color.DarkCyan;
@@ -459,7 +459,7 @@ namespace SandriasDeliciousConcept.Inventory
             tabRequests.Location = new Point(4, 36);
             tabRequests.Margin = new Padding(3, 4, 3, 4);
             tabRequests.Name = "tabRequests";
-            tabRequests.Size = new Size(1242, 629);
+            tabRequests.Size = new Size(1244, 629);
             tabRequests.TabIndex = 1;
             tabRequests.Text = "Requisitions";
             // 
@@ -472,7 +472,7 @@ namespace SandriasDeliciousConcept.Inventory
             pnlRequestsGridWrap.Margin = new Padding(3, 4, 3, 4);
             pnlRequestsGridWrap.Name = "pnlRequestsGridWrap";
             pnlRequestsGridWrap.Padding = new Padding(14, 13, 14, 16);
-            pnlRequestsGridWrap.Size = new Size(1242, 553);
+            pnlRequestsGridWrap.Size = new Size(1244, 553);
             pnlRequestsGridWrap.TabIndex = 3;
             // 
             // dgvRequests
@@ -518,7 +518,7 @@ namespace SandriasDeliciousConcept.Inventory
             dgvRequests.RowHeadersWidth = 51;
             dgvRequests.RowTemplate.Height = 36;
             dgvRequests.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvRequests.Size = new Size(1214, 524);
+            dgvRequests.Size = new Size(1216, 524);
             dgvRequests.TabIndex = 0;
             dgvRequests.DataBindingComplete += dgvRequests_DataBindingComplete;
             // 
@@ -529,7 +529,7 @@ namespace SandriasDeliciousConcept.Inventory
             pnlRequestsDivider.Location = new Point(0, 75);
             pnlRequestsDivider.Margin = new Padding(3, 4, 3, 4);
             pnlRequestsDivider.Name = "pnlRequestsDivider";
-            pnlRequestsDivider.Size = new Size(1242, 1);
+            pnlRequestsDivider.Size = new Size(1244, 1);
             pnlRequestsDivider.TabIndex = 2;
             // 
             // pnlRequestsTop
@@ -541,7 +541,7 @@ namespace SandriasDeliciousConcept.Inventory
             pnlRequestsTop.Location = new Point(0, 0);
             pnlRequestsTop.Margin = new Padding(3, 4, 3, 4);
             pnlRequestsTop.Name = "pnlRequestsTop";
-            pnlRequestsTop.Size = new Size(1242, 75);
+            pnlRequestsTop.Size = new Size(1244, 75);
             pnlRequestsTop.TabIndex = 1;
             // 
             // lblRequestsHint
@@ -562,7 +562,7 @@ namespace SandriasDeliciousConcept.Inventory
             pnlRequestsActions.Controls.Add(btnReserve);
             pnlRequestsActions.Controls.Add(btnIssue);
             pnlRequestsActions.Controls.Add(btnRefreshRequests);
-            pnlRequestsActions.Location = new Point(840, 15);
+            pnlRequestsActions.Location = new Point(842, 15);
             pnlRequestsActions.Margin = new Padding(3, 4, 3, 4);
             pnlRequestsActions.Name = "pnlRequestsActions";
             pnlRequestsActions.Size = new Size(389, 45);
@@ -632,7 +632,7 @@ namespace SandriasDeliciousConcept.Inventory
             tabShortages.Location = new Point(4, 36);
             tabShortages.Margin = new Padding(3, 4, 3, 4);
             tabShortages.Name = "tabShortages";
-            tabShortages.Size = new Size(1242, 629);
+            tabShortages.Size = new Size(1244, 629);
             tabShortages.TabIndex = 2;
             tabShortages.Text = "Shortages";
             // 
@@ -645,7 +645,7 @@ namespace SandriasDeliciousConcept.Inventory
             pnlShortagesGridWrap.Margin = new Padding(3, 4, 3, 4);
             pnlShortagesGridWrap.Name = "pnlShortagesGridWrap";
             pnlShortagesGridWrap.Padding = new Padding(14, 13, 14, 16);
-            pnlShortagesGridWrap.Size = new Size(1242, 553);
+            pnlShortagesGridWrap.Size = new Size(1244, 553);
             pnlShortagesGridWrap.TabIndex = 3;
             // 
             // dgvShortages
@@ -691,7 +691,7 @@ namespace SandriasDeliciousConcept.Inventory
             dgvShortages.RowHeadersWidth = 51;
             dgvShortages.RowTemplate.Height = 36;
             dgvShortages.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvShortages.Size = new Size(1214, 524);
+            dgvShortages.Size = new Size(1216, 524);
             dgvShortages.TabIndex = 0;
             dgvShortages.DataBindingComplete += dgvShortages_DataBindingComplete;
             // 
@@ -702,7 +702,7 @@ namespace SandriasDeliciousConcept.Inventory
             pnlShortagesDivider.Location = new Point(0, 75);
             pnlShortagesDivider.Margin = new Padding(3, 4, 3, 4);
             pnlShortagesDivider.Name = "pnlShortagesDivider";
-            pnlShortagesDivider.Size = new Size(1242, 1);
+            pnlShortagesDivider.Size = new Size(1244, 1);
             pnlShortagesDivider.TabIndex = 2;
             // 
             // pnlShortagesTop
@@ -714,7 +714,7 @@ namespace SandriasDeliciousConcept.Inventory
             pnlShortagesTop.Location = new Point(0, 0);
             pnlShortagesTop.Margin = new Padding(3, 4, 3, 4);
             pnlShortagesTop.Name = "pnlShortagesTop";
-            pnlShortagesTop.Size = new Size(1242, 75);
+            pnlShortagesTop.Size = new Size(1244, 75);
             pnlShortagesTop.TabIndex = 1;
             // 
             // lblShortagesHint
@@ -738,7 +738,7 @@ namespace SandriasDeliciousConcept.Inventory
             btnRefreshShortages.FlatStyle = FlatStyle.Flat;
             btnRefreshShortages.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnRefreshShortages.ForeColor = Color.FromArgb(17, 24, 39);
-            btnRefreshShortages.Location = new Point(1128, 15);
+            btnRefreshShortages.Location = new Point(1130, 15);
             btnRefreshShortages.Margin = new Padding(3, 4, 3, 4);
             btnRefreshShortages.Name = "btnRefreshShortages";
             btnRefreshShortages.Size = new Size(101, 45);
@@ -754,7 +754,7 @@ namespace SandriasDeliciousConcept.Inventory
             tabHistory.Location = new Point(4, 36);
             tabHistory.Margin = new Padding(3, 4, 3, 4);
             tabHistory.Name = "tabHistory";
-            tabHistory.Size = new Size(1242, 629);
+            tabHistory.Size = new Size(1244, 629);
             tabHistory.TabIndex = 3;
             tabHistory.Text = "History";
             // 
@@ -767,7 +767,7 @@ namespace SandriasDeliciousConcept.Inventory
             pnlHistoryGridWrap.Margin = new Padding(3, 4, 3, 4);
             pnlHistoryGridWrap.Name = "pnlHistoryGridWrap";
             pnlHistoryGridWrap.Padding = new Padding(14, 16, 14, 16);
-            pnlHistoryGridWrap.Size = new Size(1242, 629);
+            pnlHistoryGridWrap.Size = new Size(1244, 629);
             pnlHistoryGridWrap.TabIndex = 1;
             // 
             // dgvHistory
@@ -813,7 +813,7 @@ namespace SandriasDeliciousConcept.Inventory
             dgvHistory.RowHeadersWidth = 51;
             dgvHistory.RowTemplate.Height = 36;
             dgvHistory.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvHistory.Size = new Size(1214, 597);
+            dgvHistory.Size = new Size(1216, 597);
             dgvHistory.TabIndex = 0;
             dgvHistory.DataBindingComplete += dgvHistory_DataBindingComplete;
             // 

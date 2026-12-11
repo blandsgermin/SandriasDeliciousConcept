@@ -30,14 +30,25 @@ namespace SandriasDeliciousConcept.Delivery
                 _approvedRequests = _deliveryService.GetApprovedRequests();
                 _personnel = _deliveryService.GetDeliveryPersonnel();
 
+                cmbApprovedRequest.DataSource = null;
+                if (_approvedRequests.Columns.Contains("RfNumber") &&
+                    _approvedRequests.Columns.Contains("RfId"))
+                {
+                    cmbApprovedRequest.DisplayMember = "RfNumber";
+                    cmbApprovedRequest.ValueMember = "RfId";
+                }
+                else if (_approvedRequests.Columns.Count >= 2)
+                {
+                    cmbApprovedRequest.ValueMember = _approvedRequests.Columns[0].ColumnName;
+                    cmbApprovedRequest.DisplayMember = _approvedRequests.Columns[1].ColumnName;
+                }
                 cmbApprovedRequest.DataSource = _approvedRequests;
-                cmbApprovedRequest.DisplayMember = "RfNumber";
-                cmbApprovedRequest.ValueMember = "RfId";
                 cmbApprovedRequest.SelectedIndex = -1;
 
-                cmbPersonnel.DataSource = _personnel;
+                cmbPersonnel.DataSource = null;
                 cmbPersonnel.DisplayMember = "FullName";
                 cmbPersonnel.ValueMember = "UserId";
+                cmbPersonnel.DataSource = _personnel;
                 cmbPersonnel.SelectedIndex = -1;
 
                 lblRequestInfo.Text =

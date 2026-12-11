@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Data;
 using Microsoft.Data.SqlClient;
 
@@ -144,18 +145,97 @@ namespace SandriasDeliciousConcept.Data
         public void SetStatus(int purchaseRequestID, string requestStatus)
         {
             using var connection = new SqlConnection(_connectionString);
-            using var command = new SqlCommand(
-                "dbo.usp_PurchaseRequest_SetStatus", connection);
-
-            command.CommandType = CommandType.StoredProcedure;
-
-            command.Parameters.Add("@PurchaseRequestID", SqlDbType.Int).Value =
-                purchaseRequestID;
-            command.Parameters.Add("@RequestStatus", SqlDbType.NVarChar, 30).Value =
-                requestStatus;
-
             connection.Open();
-            command.ExecuteNonQuery();
+
+            using var transaction = connection.BeginTransaction();
+
+            try
+            {
+                int? rfId = null;
+
+                // Get the linked RF ID
+                using (var getCommand = new SqlCommand(@"
+            SELECT RFId
+            FROM dbo.PurchaseRequests WITH (UPDLOCK, HOLDLOCK)
+            WHERE PurchaseRequestID = @PurchaseRequestID;",
+                    connection, transaction))
+                {
+                    getCommand.Parameters.Add(
+                        "@PurchaseRequestID", SqlDbType.Int).Value =
+                        purchaseRequestID;
+
+                    object? result = getCommand.ExecuteScalar();
+
+                    if (result == null)
+                    {
+                        throw new Exception(
+                            "Purchase Request was not found.");
+                    }
+
+                    if (result != DBNull.Value)
+                    {
+                        rfId = Convert.ToInt32(result);
+                    }
+                }
+
+                // Update Purchase Request status
+                using (var updatePR = new SqlCommand(@"
+            UPDATE dbo.PurchaseRequests
+            SET RequestStatus = @RequestStatus
+            WHERE PurchaseRequestID = @PurchaseRequestID;",
+                    connection, transaction))
+                {
+                    updatePR.Parameters.Add(
+                        "@PurchaseRequestID", SqlDbType.Int).Value =
+                        purchaseRequestID;
+
+                    updatePR.Parameters.Add(
+                        "@RequestStatus", SqlDbType.NVarChar, 30).Value =
+                        requestStatus;
+
+                    int affected = updatePR.ExecuteNonQuery();
+
+                    if (affected == 0)
+                    {
+                        throw new Exception(
+                            "Failed to update Purchase Request status.");
+                    }
+                }
+
+                // When Purchasing approves the request,
+                // update its linked RF so Delivery can see it.
+                if (string.Equals(
+                    requestStatus,
+                    "Approved",
+                    StringComparison.OrdinalIgnoreCase)
+                    && rfId.HasValue)
+                {
+                    using var updateRF = new SqlCommand(@"
+                UPDATE dbo.RF
+                SET Status = N'Approved'
+                WHERE RfId = @RFId;",
+                        connection, transaction);
+
+                    updateRF.Parameters.Add(
+                        "@RFId", SqlDbType.Int).Value = rfId.Value;
+
+                    int affected = updateRF.ExecuteNonQuery();
+
+                    if (affected == 0)
+                    {
+                        throw new Exception(
+                            "The linked Requisition was not found. " +
+                            "Purchase Request approval was cancelled.");
+                    }
+                }
+
+                transaction.Commit();
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
         }
 
         public void Delete(int purchaseRequestID)
@@ -251,6 +331,5 @@ namespace SandriasDeliciousConcept.Data
             connection.Open();
             command.ExecuteNonQuery();
         }
-
     }
 }

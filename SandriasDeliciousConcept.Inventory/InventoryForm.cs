@@ -16,8 +16,6 @@ public partial class InventoryForm : Form
         Text = $"Inventory - {user.FullName} ({user.Role})";
     }
 
-    // ---------- Events ----------
-
     private void InventoryForm_Load(object? sender, EventArgs e) => Try(LoadAll);
     private void txtSearch_TextChanged(object? sender, EventArgs e) => ApplyFilter();
     private void chkLowOnly_CheckedChanged(object? sender, EventArgs e) => ApplyFilter();
@@ -54,8 +52,6 @@ public partial class InventoryForm : Form
     private void btnIssue_Click(object? sender, EventArgs e) => Try(IssueSelected);
     private void btnRefresh_Click(object? sender, EventArgs e) => Try(LoadAll);
 
-    // ---------- Helpers ----------
-
     private static void Headers(DataGridView grid, params (string Column, string Text)[] names)
     {
         foreach (var (column, text) in names)
@@ -69,9 +65,6 @@ public partial class InventoryForm : Form
         "Issued" => "Issued",
         _ => "Not reserved"
     };
-
-    // ---------- Data ----------
-
     private void LoadAll()
     {
         int? selected = dgvStock.CurrentRow?.Cells["ItemId"].Value as int?;
@@ -102,7 +95,6 @@ public partial class InventoryForm : Form
     private void ApplyFilter()
     {
         if (dgvStock.DataSource is not DataTable table) return;
-        // Escape the characters that have a special meaning in a RowFilter LIKE pattern.
         var text = string.Concat(txtSearch.Text.Select(c => c switch
         {
             '\'' => "''",
@@ -123,9 +115,6 @@ public partial class InventoryForm : Form
             row.DefaultCellStyle.BackColor = low ? Color.MistyRose : Color.Empty;
         }
     }
-
-    // ---------- Stock actions ----------
-
     private void AddNewItem()
     {
         using var dlg = new Form
@@ -228,7 +217,7 @@ public partial class InventoryForm : Form
     private (int Id, string Name)? SelectedItem()
     {
         if (dgvStock.CurrentRow?.Cells["ItemId"].Value is int id)
-            return (id, (string)dgvStock.CurrentRow.Cells["ItemName"].Value);
+            return (id, dgvStock.CurrentRow.Cells["ItemName"].Value?.ToString() ?? string.Empty);
         Warn("Select an item first.");
         return null;
     }
@@ -268,9 +257,6 @@ public partial class InventoryForm : Form
         txtRemarks.Clear();
         LoadAll();
     }
-
-    // ---------- Requisition actions ----------
-
     private int? SelectedRfId()
     {
         if (dgvRequests.CurrentRow?.Cells["RfId"].Value is int id) return id;
@@ -284,7 +270,6 @@ public partial class InventoryForm : Form
         var rf = _requisitions.GetById(id);
         if (rf is null) return;
 
-        // Reserves what is on hand, saves the shortage, and publishes ShortageFound.
         var shortages = _inventory.ReserveAvailable(id, rf.Items);
         if (shortages.Count > 0)
         {
